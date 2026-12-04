@@ -329,7 +329,10 @@ const fmtHour = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 const clockLabel = peakHour >= 21 || peakHour < 4 ? 'Night Owl' : peakHour < 10 ? 'Early Bird' : peakHour < 13 ? 'Morning Builder' : peakHour < 18 ? 'Afternoon Grinder' : 'Evening Shipper';
 const firstDay = activeDayKeys[0] || null;
 const yearStart = `${YEAR}-01-01`;
-const codeFirstDay = codeDayKeys[0] || null;
+// Coverage comes from transcripts only. history.jsonl keeps prompts for days whose transcripts
+// were cleaned up, but those days carry no time, tokens, models or tools, so counting them here
+// hides the gap and the hours come out far too low without the "partial" note.
+const codeFirstDay = [...transcriptDays].sort()[0] || codeDayKeys[0] || null;
 const coverageGap = codeFirstDay ? Math.round((new Date(codeFirstDay) - new Date(yearStart)) / 864e5) : 0;
 
 const data = {
