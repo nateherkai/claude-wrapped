@@ -330,11 +330,16 @@ const clockLabel = peakHour >= 21 || peakHour < 4 ? 'Night Owl' : peakHour < 10 
 const firstDay = activeDayKeys[0] || null;
 const yearStart = `${YEAR}-01-01`;
 const codeFirstDay = codeDayKeys[0] || null;
-const coverageGap = codeFirstDay ? Math.round((new Date(codeFirstDay) - new Date(yearStart)) / 864e5) : 0;
+// A resumed session can keep a few old days alive after their transcripts were cleared,
+// so full detail (tokens, models, hours) starts after the last gap of over 30 days.
+const tokenDayKeys = Object.keys(A.days).filter(k => A.days[k].tokens > 0).sort();
+let fullFrom = tokenDayKeys[0] || codeFirstDay;
+for (let i = 1; i < tokenDayKeys.length; i++) if ((new Date(tokenDayKeys[i]) - new Date(tokenDayKeys[i - 1])) / 864e5 > 30) fullFrom = tokenDayKeys[i];
+const coverageGap = fullFrom ? Math.round((new Date(fullFrom) - new Date(yearStart)) / 864e5) : 0;
 
 const data = {
   version: 1, year: YEAR, name, generatedAt: new Date().toISOString(),
-  coverage: { firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
+  coverage: { firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, fullFrom, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
   totals: {
     sessions: sessionsMain.length + (A.extraSessions || 0), prompts: A.prompts || 0, replies: A.assistantTurns || 0,
     activeHours: Math.round(wallMinutes / 60), minutes: Math.round(wallMinutes), claudeHours: Math.round(activeMinutes / 60), activeDays: activeDayKeys.length, longestStreak: longest, streakEnd: longestEnd,
@@ -388,7 +393,7 @@ const t = data.totals;
 log('');
 log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${models[0]?.name || 'n/a'}, personality ${persona.name}.`);
 if (chat) log(`Claude app: ${chat.conversations.toLocaleString()} chats, ${chat.messages.toLocaleString()} messages, ${chat.artifacts} artifacts.`);
-if (data.coverage.partial) log(`Note: your Claude Code history starts ${codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
+if (data.coverage.partial) log(`Note: your full Claude Code history starts ${fullFrom}${fullFrom !== codeFirstDay ? ` (only scattered days from ${codeFirstDay} on survive before it)` : ''}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
 console.log(htmlPath);
 
 if (OPEN) {
