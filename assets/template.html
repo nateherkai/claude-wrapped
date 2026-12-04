@@ -19,13 +19,16 @@
 html,body{height:100%;background:#0c0b0a;color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
 body{display:grid;place-items:center;transition:background .8s ease}
 #backdrop{position:fixed;inset:-10%;filter:blur(80px) saturate(1.2);opacity:.55;transition:background .8s ease;z-index:0}
-.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:22px;overflow:clip;box-shadow:0 30px 120px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-@media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
+/* Every slide is laid out on a fixed 9:16 story frame, 1080x1920 when exported. fitStage() sizes the frame
+   to fit the screen, and everything inside is measured in frame widths (cqw), so nothing depends on the
+   viewport height, and a phone, a laptop and an export all look the same. */
+.stage{position:relative;z-index:1;width:1080px;height:1920px;container-type:size;border-radius:4.2cqw;overflow:clip;box-shadow:0 6cqw 22cqw rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stage.flush{border-radius:0;box-shadow:none}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* chrome */
 .bars{position:absolute;top:2.6cqw;left:3cqw;right:3cqw;display:flex;gap:1cqw;z-index:50}
-.bar{flex:1;height:.8cqw;min-height:3px;border-radius:9px;background:rgba(127,127,127,.35);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:currentColor;border-radius:9px}
+.bar{flex:1;height:.8cqw;border-radius:1cqw;background:rgba(127,127,127,.35);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:currentColor;border-radius:1cqw}
 .chrome{position:absolute;top:5.2cqw;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;z-index:50;font:700 2.7cqw/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .chrome .btns{display:flex;gap:2cqw}
 .chrome button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.18)}
@@ -97,7 +100,11 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .opt.wrong{opacity:.4;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-2cqw)}75%{transform:translateX(2cqw)}}
 /* tiles */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3cqw}
+.tiles.fit{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:2.4cqw}
+.tiles.fit .tile{min-height:0;overflow:hidden;padding:3.4cqw;gap:.6cqw}
+.tiles.fit .tile span{font-size:3.1cqw}
+.tiles.fit .tile em{font-size:2.2cqw}
 .tile{border-radius:4.5cqw;padding:4cqw;display:flex;flex-direction:column;gap:1cqw;min-height:30cqw}
 .tile b{font-weight:800;font-size:10cqw;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .tile span{font-weight:600;font-size:3.4cqw;line-height:1.2}
@@ -122,7 +129,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .unofficial{text-align:center;margin-top:1.6cqw;font:500 2.1cqw/1.3 var(--mono);opacity:.45}
 .start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 8cqw;border-radius:99cqw;background:var(--ink);color:var(--cream);font-weight:800;font-size:5.4cqw;position:relative;z-index:35}
 .start svg{width:5cqw;height:5cqw;fill:currentColor}
-.traits{display:grid;gap:2.2cqw}.trait{display:grid;grid-template-columns:24cqw 1fr 9cqw;align-items:center;gap:2.4cqw;font:700 2.8cqw/1 var(--mono);text-transform:uppercase}.trait span:last-child{text-align:right}.tm{position:relative;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:#fff}
+.traits{display:grid;gap:2.2cqw;margin-top:4cqw}.trait{display:grid;grid-template-columns:24cqw 1fr 9cqw;align-items:center;gap:2.4cqw;font:700 2.8cqw/1 var(--mono);text-transform:uppercase}.trait span:last-child{text-align:right}.tm{position:relative;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:#fff}
 .ring{position:absolute;width:150cqw;height:150cqw;right:-80cqw;bottom:-72cqw;animation:spin 40s linear infinite}
 .ring text{font:800 7.4px var(--display);letter-spacing:1.4px;text-transform:uppercase}
 .books{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;gap:2cqw .8cqw;border-bottom:1cqw solid #161412}
@@ -136,17 +143,19 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .paused-ind{position:absolute;inset:0;display:none;place-items:center;z-index:45;pointer-events:none}
 .paused .paused-ind{display:grid}
 .paused-ind span{background:rgba(0,0,0,.55);color:#fff;font:700 3cqw/1 var(--mono);padding:3cqw 5cqw;border-radius:99cqw;letter-spacing:.1em}
+#btnSave.busy{opacity:.45;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="backdrop"></div>
-<button class="nav" id="navPrev" style="left:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="Previous">&#8249;</button>
-<button class="nav" id="navNext" style="right:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="Next">&#8250;</button>
+<button class="nav" id="navPrev" aria-label="Previous">&#8249;</button>
+<button class="nav" id="navNext" aria-label="Next">&#8250;</button>
 <main class="stage" id="stage">
   <div class="bars" id="bars"></div>
   <div class="chrome" id="chrome">
     <span id="brandline">Claude Wrapped</span>
     <span class="btns">
+      <button id="btnSave" aria-label="Download this slide"><svg viewBox="0 0 24 24"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg></button>
       <button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24" id="icoPause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
       <button id="btnSound" aria-label="Sound"><svg viewBox="0 0 24 24" id="icoSound"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
     </span>
@@ -154,7 +163,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
   <div id="slides"></div>
 
 
-  <div class="paused-ind"><span>PAUSED</span></div>
+  <div class="paused-ind"><span id="pausedTxt">PAUSED</span></div>
   <div class="grain"></div>
 </main>
 
@@ -172,21 +181,37 @@ if (!D || params.has('demo')) D = DEMO;
 const MUTED_START = params.has('mute');
 const LOGO_DARK = "__AIS_LOGO_DARK__", LOGO_LIGHT = "__AIS_LOGO_LIGHT__";
 
+/* ============================== language ============================== */
+// English is the default. --lang pt-BR (or ?lang=pt on the URL) switches the page to Portuguese.
+const PT = /^pt/i.test(params.get('lang') || D.lang || '');
+const FEM = D.gender === 'f';
+const tr = (en, pt) => (PT ? pt : en);
+const g = (f, m) => (FEM ? f : m); // Portuguese gendered words
+document.documentElement.lang = PT ? 'pt-BR' : 'en';
+if (PT) { document.getElementById('pausedTxt').textContent = 'PAUSADO'; document.title = 'Claude Wrapped'; }
+const LOCALE = PT ? 'pt-BR' : 'en-US';
+// Names the scanner writes in English, shown in the page's language.
+const NAMES_PT = { 'Claude app chats': 'Conversas no app do Claude', 'the Claude app': 'o app do Claude', 'Untitled chat': 'Conversa sem título', 'unknown': 'desconhecido' };
+const nm = s => (PT && NAMES_PT[s]) || s;
+
 /* ============================== helpers ============================== */
 const $ = s => document.querySelector(s);
-const fmt = n => Math.round(n || 0).toLocaleString('en-US');
+const fmt = n => Math.round(n || 0).toLocaleString(LOCALE);
+const dec = s => (PT ? s.replace('.', ',') : s);
 const short = n => { n = n || 0; const a = Math.abs(n);
-  if (a >= 1e12) return (n/1e12).toFixed(1).replace(/\.0$/,'')+'T';
-  if (a >= 1e9) return (n/1e9).toFixed(1).replace(/\.0$/,'')+'B';
-  if (a >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
-  if (a >= 1e4) return (n/1e3).toFixed(0)+'K';
+  if (a >= 1e12) return dec((n/1e12).toFixed(1).replace(/\.0$/,''))+tr('T',' tri');
+  if (a >= 1e9) return dec((n/1e9).toFixed(1).replace(/\.0$/,''))+tr('B',' bi');
+  if (a >= 1e6) return dec((n/1e6).toFixed(1).replace(/\.0$/,''))+tr('M',' mi');
+  if (a >= 1e4) return (n/1e3).toFixed(0)+tr('K',' mil');
   return fmt(n); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = tr(['January','February','March','April','May','June','July','August','September','October','November','December'],
+  ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']);
+const DAYS = tr(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado']);
 const dt = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
-const dateLong = k => { const d = dt(k); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
-const pct = x => { const p = x*100; return p >= 10 ? Math.round(p)+'%' : p >= 1 ? p.toFixed(1).replace(/\.0$/,'')+'%' : '<1%'; };
+const dateLong = k => { const d = dt(k); return PT ? `${d.getDate()} de ${MONTHS[d.getMonth()]}` : `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+const pct = x => { const p = x*100; return p >= 10 ? Math.round(p)+'%' : p >= 1 ? dec(p.toFixed(1).replace(/\.0$/,''))+'%' : '<1%'; };
 const bigSize = (str, max = 46) => Math.min(max, 150 / Math.max(1, String(str).length));
 const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : (ws || w + 's')}`;
 const T = D.totals || {};
@@ -209,7 +234,7 @@ const P = {
 /* decorative shapes: cut-paper feel, never logos */
 function shapes(list) {
   return `<div class="shapes">${list.map(s => {
-    const st = `left:${s.x}cqw;top:${s.y}cqh;width:${s.w}cqw;height:${s.w}cqw;--t:${s.t||14}s;--dx:${s.dx||3}cqw;--dy:${s.dy||-4}cqw;--rot:${s.r||18}deg;opacity:${s.o??1}`;
+    const st = `left:${s.x}cqw;top:${(s.y * 16 / 9).toFixed(2)}cqw;width:${s.w}cqw;height:${s.w}cqw;--t:${s.t||14}s;--dx:${s.dx||3}cqw;--dy:${s.dy||-4}cqw;--rot:${s.r||18}deg;opacity:${s.o??1}`;
     let svg = '';
     if (s.k === 'circle') svg = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${s.c}"/></svg>`;
     if (s.k === 'ring') svg = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${s.c}" stroke-width="12"/></svg>`;
@@ -292,45 +317,47 @@ const add = (o) => S.push(Object.assign({ dur: 7500, energy: 2 }, o));
 const firstName = D.name && D.name !== 'You' ? D.name : null;
 const topModel = (D.models || [])[0];
 const CH = D.chat || null;
-const sessWord = T.codeSessions === 0 && CH ? 'chats' : CH ? 'sessions and chats' : 'sessions';
+const sessWord = T.codeSessions === 0 && CH ? tr('chats', 'conversas') : CH ? tr('sessions and chats', 'sessões e conversas') : tr('sessions', 'sessões');
 const hours = T.activeHours || 0;
-const useMin = hours < 2, timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours, timeU = useMin ? 'minutes' : 'hours';
+const useMin = hours < 2, timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours, timeU = useMin ? tr('minutes', 'minutos') : tr('hours', 'horas');
 
 // 1. Cover
 add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
   <svg class="ring" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
-  <text fill="${P.cream.ac}"><textPath href="#cp">claude wrapped ${YEAR} &#183; your year with claude &#183; claude wrapped ${YEAR} &#183; your year &#183;</textPath></text></svg>
+  <text fill="${P.cream.ac}"><textPath href="#cp">${tr(`claude wrapped ${YEAR} &#183; your year with claude &#183; claude wrapped ${YEAR} &#183; your year &#183;`, `claude wrapped ${YEAR} &#183; seu ano com o claude &#183; claude wrapped ${YEAR} &#183; seu ano &#183;`)}</textPath></text></svg>
   ${shapes([{k:'flower',x:-18,y:68,w:56,c:P.cream.ac,t:18},{k:'circle',x:72,y:3,w:32,c:'#6C4BFF',t:12}])}
   <div class="content">
-    <div class="kicker a" style="--d:.1s">${firstName ? esc(firstName) + ', this is' : 'This is'}</div>
-    <div class="h1 a mt1" style="--d:.2s;font-size:19cqw">Your ${YEAR}<br>Claude<br>Wrapped</div>
-    <div class="body a mt2" style="--d:.45s;max-width:70cqw">Every session, every prompt, and every late night with Claude, wrapped into one story.</div>
+    <div class="kicker a" style="--d:.1s">${firstName ? esc(firstName) + tr(', this is', ', este é o') : tr('This is', 'Este é o')}</div>
+    <div class="h1 a mt1" style="--d:.2s;font-size:19cqw">${tr(`Your ${YEAR}<br>Claude<br>Wrapped`, `Seu Claude<br>Wrapped<br>${YEAR}`)}</div>
+    <div class="body a mt2" style="--d:.45s;max-width:70cqw">${tr('Every session, every prompt, and every late night with Claude, wrapped into one story.', 'Cada sessão, cada prompt e cada madrugada com o Claude, numa história só.')}</div>
     <div class="spacer"></div>
-    <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Let's go</button></div>
-    <div class="small a mt2" style="--d:.9s">Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.</div>
+    <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${tr("Let's go", 'Bora')}</button></div>
+    <div class="small a mt2" style="--d:.9s">${tr('Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.', 'Ligue o som para a experiência completa. Feito com o seu histórico do Claude neste computador. Nada sai daqui.')}</div>
   </div>` });
 
 // 2. Intro
 add({ id: 'intro', theme: 'orange', dur: 6000, energy: 1, html: () => `
   ${shapes([{k:'circle',x:58,y:-6,w:70,c:'#FF8E5E',t:16},{k:'star',x:-10,y:70,w:46,c:'#161412',t:20,r:60},{k:'stripes',x:68,y:74,w:34,c:'#FFF6EA',o:.5}])}
   <div class="content" style="justify-content:center">
-    <div class="h1 a" style="--d:.15s">${YEAR} was a big year for you and Claude.</div>
-    <div class="h3 a mt3" style="--d:1.4s">You asked. Claude built.<br>Let's look back at all of it.</div>
+    <div class="h1 a" style="--d:.15s">${tr(`${YEAR} was a big year for you and Claude.`, `${YEAR} foi um ano e tanto para você e o Claude.`)}</div>
+    <div class="h3 a mt3" style="--d:1.4s">${tr("You asked. Claude built.<br>Let's look back at all of it.", 'Você pediu. O Claude construiu.<br>Bora relembrar tudo.')}</div>
   </div>` });
 
 // 3. First prompt
 if (D.firstPrompt) {
   const fp = D.firstPrompt;
+  const fpText = fp.text.length > 150 ? fp.text.slice(0, 147) + '...' : fp.text;
   add({ id: 'first', theme: 'ink', dur: 8000, energy: 1, html: () => `
     ${shapes([{k:'grid',x:62,y:6,w:36,c:'#C8F43A',o:.5},{k:'half',x:-8,y:80,w:56,c:'#E2653A',t:15}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Where it started</div>
-      <div class="h2 a mt1" style="--d:.2s">${dateLong(fp.date)}. Your first prompt of ${YEAR}${D.coverage && D.coverage.partial ? ' (as far back as your history goes)' : ''}:</div>
+      <div class="kicker a" style="--d:.1s">${tr('Where it started', 'Onde tudo começou')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${dateLong(fp.date)}. ${tr(`Your first prompt of ${YEAR}`, `Seu primeiro prompt de ${YEAR}`)}${D.coverage && D.coverage.partial ? tr(' (as far back as your history goes)', ' (até onde vai o seu histórico)') : ''}:</div>
       <div class="term a mt3" style="--d:.6s"><div class="top"><i></i><i></i><i></i></div><pre><span style="color:#E2653A">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
       <div class="spacer"></div>
-      <div class="body a" style="--d:1.2s">${fp.project ? 'In <b>' + esc(fp.project) + '</b>. ' : ''}Everything after this started with that one line.</div>
+      <div class="body a" style="--d:1.2s">${fp.project ? (PT ? (fp.project === 'the Claude app' ? 'No <b>app do Claude</b>. ' : 'Em <b>' + esc(fp.project) + '</b>. ') : 'In <b>' + esc(fp.project) + '</b>. ') : ''}${tr('Everything after this started with that one line.', 'Tudo o que veio depois começou com essa linha.')}</div>
     </div>`,
-    enter(el) { const s = fp.text.length > 150 ? fp.text.slice(0, 147) + '...' : fp.text; const out = el.querySelector('#typed'); out.textContent = ''; let i = 0; clearInterval(this._t);
+    finish(el) { el.querySelector('#typed').textContent = fpText; },
+    enter(el) { const s = fpText; const out = el.querySelector('#typed'); out.textContent = ''; let i = 0; clearInterval(this._t);
       setTimeout(() => { this._t = setInterval(() => { out.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(this._t); }, Math.max(18, Math.min(70, 1800 / s.length))); }, 900); } });
 }
 
@@ -344,11 +371,13 @@ add({ id: 'days', theme: 'lime', dur: 8500, energy: 2, html: () => {
     for (let d = 1; d <= days; d++) { const k = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; cells.push(`<i style="background:${col((D.heat || {})[k] || 0)};--d:${(0.5 + m*0.1 + d*0.005).toFixed(3)}s"></i>`); }
     return `<div class="mon"><div class="mn">${mn.slice(0,3)}</div><div class="cal">${cells.join('')}</div></div>`; }).join('');
   return `<div class="content">
-    <div class="kicker a" style="--d:.1s">Showing up</div>
-    <div class="h1 a mt1" style="--d:.2s">You opened Claude on <span style="color:#6C4BFF">${fmt(T.activeDays)}</span> days this year.</div>
+    <div class="kicker a" style="--d:.1s">${tr('Showing up', 'Marcando presença')}</div>
+    <div class="h1 a mt1" style="--d:.2s">${tr('You opened Claude on', 'Você abriu o Claude em')} <span style="color:#6C4BFF">${fmt(T.activeDays)}</span> ${tr('days this year.', 'dias este ano.')}</div>
     <div class="months mt3">${months}</div>
     <div class="spacer"></div>
-    ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">Your longest streak: ${plural(T.longestStreak, 'day')} in a row${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.</div>` : ''}
+    ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">${PT
+      ? `Sua maior sequência: ${plural(T.longestStreak, 'dia')} seguidos${T.streakEnd ? ', até ' + dateLong(T.streakEnd) : ''}.`
+      : `Your longest streak: ${plural(T.longestStreak, 'day')} in a row${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.`}</div>` : ''}
   </div>`; } });
 
 // 5. Quiz (guess first, then reveal)
@@ -362,8 +391,10 @@ add({ id: 'days', theme: 'lime', dur: 8500, energy: 2, html: () => {
   add({ id: 'quiz', theme: 'violet', dur: 0, energy: 2, quiz: true, html: () => `
     ${shapes([{k:'star',x:72,y:38,w:30,c:'#C8F43A',t:22,r:90},{k:'ring',x:-22,y:34,w:36,c:'#FF7AB8'}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Quick game</div>
-      <div class="h2 a mt1" style="--d:.2s">How many ${useHours ? 'hours do you think you spent with Claude' : 'prompts do you think you sent'} this year?</div>
+      <div class="kicker a" style="--d:.1s">${tr('Quick game', 'Joguinho rápido')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${PT
+        ? (useHours ? 'Quantas horas você acha que passou com o Claude este ano?' : 'Quantos prompts você acha que mandou este ano?')
+        : `How many ${useHours ? 'hours do you think you spent with Claude' : 'prompts do you think you sent'} this year?`}</div>
       <div class="spacer"></div>
       <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.5 + i*.15}s" data-right="${o.right}"><span>${fmt(o.v)}</span><span class="mark"></span></button>`).join('')}</div>
       <div class="h3 mt2" id="quizMsg" style="min-height:8cqw"></div>
@@ -371,22 +402,28 @@ add({ id: 'days', theme: 'lime', dur: 8500, energy: 2, html: () => {
     enter(el) { el.querySelectorAll('.opt').forEach(b => { b.classList.remove('right', 'wrong'); b.disabled = false; b.querySelector('.mark').textContent = ''; b.onclick = (e) => {
       e.stopPropagation(); if (el.dataset.done) return; el.dataset.done = 1; const ok = b.dataset.right === 'true';
       el.querySelectorAll('.opt').forEach(x => { if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; } else x.classList.add('wrong'); });
-      el.querySelector('#quizMsg').textContent = ok ? 'Nailed it. You know yourself.' : 'Not quite. Here is the real number.';
-      ok ? Music.sparkle() : Music.tap(); Player.resumeAfter(2400); }; }); delete el.dataset.done; el.querySelector('#quizMsg').textContent = ''; } });
+      el.querySelector('#quizMsg').textContent = ok ? tr('Nailed it. You know yourself.', 'Acertou em cheio. Você se conhece.') : tr('Not quite. Here is the real number.', 'Quase. Este é o número real.');
+      ok ? Music.sparkle() : Music.tap(); Player.resumeAfter(2400); }; }); delete el.dataset.done; el.querySelector('#quizMsg').textContent = ''; },
+    finish(el) { if (el.querySelector('.opt.right')) return;
+      el.querySelectorAll('.opt').forEach(x => { if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; } else x.classList.add('wrong'); }); } });
 }
 
 // 6. Hours reveal
 add({ id: 'hours', theme: 'pink', dur: 8000, energy: 3, cue: 'impact', html: () => `
   ${shapes([{k:'circle',x:30,y:26,w:100,c:'#FF9ECB',t:16},{k:'star',x:74,y:13,w:20,c:'#161412',r:90}])}
   <div class="content">
-    <div class="kicker a" style="--d:.1s">Time well spent</div>
+    <div class="kicker a" style="--d:.1s">${tr('Time well spent', 'Tempo bem gasto')}</div>
     <div class="spacer"></div>
-    <div class="h2 a" style="--d:.2s">You spent</div>
+    <div class="h2 a" style="--d:.2s">${tr('You spent', 'Você passou')}</div>
     <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(timeN))}cqw" data-count="${timeN}">0</div>
-    <div class="h2 a" style="--d:.5s">${timeU} with Claude.</div>
+    <div class="h2 a" style="--d:.5s">${timeU} ${tr('with Claude.', 'com o Claude.')}</div>
     <div class="spacer"></div>
-    <div class="h3 a" style="--d:1.6s">That's ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? Math.round(hours / 8) + ' full workdays' : 'a solid start'}.</div>
-    ${T.claudeHours > hours * 1.15 ? `<div class="body a mt2" style="--d:2.2s">And because you ran sessions side by side, Claude itself logged <b>${fmt(T.claudeHours)} hours</b> of work for you.</div>` : ''}
+    <div class="h3 a" style="--d:1.6s">${PT
+      ? `Isso dá ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' dias inteiros' : hours >= 8 ? Math.round(hours / 8) + ' dias de trabalho' : 'um ótimo começo'}.`
+      : `That's ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? Math.round(hours / 8) + ' full workdays' : 'a solid start'}.`}</div>
+    ${T.claudeHours > hours * 1.15 ? `<div class="body a mt2" style="--d:2.2s">${PT
+      ? `E como você rodou sessões em paralelo, o próprio Claude registrou <b>${fmt(T.claudeHours)} horas</b> de trabalho para você.`
+      : `And because you ran sessions side by side, Claude itself logged <b>${fmt(T.claudeHours)} hours</b> of work for you.`}</div>` : ''}
   </div>` });
 
 // 7. Prompts and words
@@ -397,12 +434,14 @@ add({ id: 'hours', theme: 'pink', dur: 8000, energy: 3, cue: 'impact', html: () 
   add({ id: 'words', theme: 'sky', dur: 8500, energy: 3, html: () => `
     ${shapes([{k:'circle',x:-14,y:42,w:30,c:'#FFF6EA',o:.55}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">The conversation</div>
-      <div class="h1 a mt1" style="--d:.2s">You sent <span data-count="${T.prompts}">0</span> prompts.</div>
-      <div class="h2 a mt2" style="--d:1.2s">Claude wrote back ${short(T.claudeWords)} words.</div>
+      <div class="kicker a" style="--d:.1s">${tr('The conversation', 'A conversa')}</div>
+      <div class="h1 a mt1" style="--d:.2s">${tr('You sent', 'Você mandou')} <span data-count="${T.prompts}">0</span> prompts.</div>
+      <div class="h2 a mt2" style="--d:1.2s">${tr(`Claude wrote back ${short(T.claudeWords)} words.`, `O Claude respondeu com ${short(T.claudeWords)} palavras.`)}</div>
       <div class="spacer"></div>
       <div class="books">${Array.from({ length: nBooks }, (_, i) => `<i style="height:${(nBooks > 18 ? 12 : 18) + (i*37)%(nBooks > 18 ? 8 : 14)}cqw;background:${bookColors[i % bookColors.length]};--d:${(1.8 + i*0.06).toFixed(2)}s"></i>`).join('')}</div>
-      <div class="h3 a mt2" style="--d:2.4s">${novels >= 1 ? `That's about ${fmt(Math.round(novels))} novel${Math.round(novels) === 1 ? '' : 's'} worth of words.` : `That's ${fmt(T.claudeWords)} words, written just for you.`}</div>
+      <div class="h3 a mt2" style="--d:2.4s">${PT
+        ? (novels >= 1 ? `Isso dá uns ${plural(Math.round(novels), 'livro')} de palavras.` : `São ${fmt(T.claudeWords)} palavras, escritas só para você.`)
+        : (novels >= 1 ? `That's about ${fmt(Math.round(novels))} novel${Math.round(novels) === 1 ? '' : 's'} worth of words.` : `That's ${fmt(T.claudeWords)} words, written just for you.`)}</div>
     </div>` });
 }
 
@@ -411,19 +450,19 @@ if (topModel) {
   add({ id: 'model-tease', theme: 'night', dur: 3800, energy: 2, cue: 'riser', html: () => `
     ${shapes([{k:'ring',x:10,y:30,w:80,c:'#FF7AB8',t:8,o:.6},{k:'ring',x:24,y:38,w:52,c:'#6C4BFF',t:10,o:.8}])}
     <div class="content" style="justify-content:center;text-align:center">
-      <div class="h2 a" style="--d:.1s">Out of every model you used this year,</div>
-      <div class="h2 a mt2" style="--d:1.2s;color:#FF7AB8">one was your favorite.</div>
+      <div class="h2 a" style="--d:.1s">${tr('Out of every model you used this year,', 'De todos os modelos que você usou este ano,')}</div>
+      <div class="h2 a mt2" style="--d:1.2s;color:#FF7AB8">${tr('one was your favorite.', 'um foi o seu favorito.')}</div>
     </div>` });
   const others = D.models.slice(1, 5);
   const maxShare = D.models[0].share || 1;
   add({ id: 'model', theme: 'sun', dur: 9000, energy: 4, cue: 'impact', html: () => `
     ${shapes([{k:'star',x:46,y:4,w:66,c:'#FFFFFF',t:26,r:120,o:.55},{k:'circle',x:-16,y:44,w:34,c:'#6C4BFF'}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your top model</div>
+      <div class="kicker a" style="--d:.1s">${tr('Your top model', 'Seu modelo favorito')}</div>
       <div class="big pop" style="--d:.25s;font-size:${bigSize(topModel.name.split(' ').reduce((a, w) => w.length > a.length ? w : a, ''), 40)}cqw;margin-top:4cqw;line-height:.86">${topModel.name.split(' ').map(esc).join('<br>')}</div>
-      <div class="h3 a mt2" style="--d:.8s">${pct(topModel.share)} of everything Claude did for you ran on ${esc(topModel.name)}.</div>
+      <div class="h3 a mt2" style="--d:.8s">${tr(`${pct(topModel.share)} of everything Claude did for you ran on ${esc(topModel.name)}.`, `${pct(topModel.share)} de tudo o que o Claude fez por você rodou no ${esc(topModel.name)}.`)}</div>
       <div class="spacer"></div>
-      ${others.length ? `<div class="kicker a" style="--d:1.4s">The rest of your lineup</div>
+      ${others.length ? `<div class="kicker a" style="--d:1.4s">${tr('The rest of your lineup', 'O resto da sua escalação')}</div>
       <div class="rank mt1">${others.map((m, i) => `<div class="barrow a" style="--d:${1.5 + i*.15}s"><span class="lab">${i+2}. ${esc(m.name)}</span><span class="track" style="background:rgba(22,20,18,.1)"><span class="fill" data-w="${Math.max(4, m.share / maxShare * 100)}" style="background:#161412"></span></span><span class="val">${pct(m.share)}</span></div>`).join('')}</div>` : ''}
     </div>` });
 }
@@ -434,13 +473,13 @@ if ((D.projects || []).length > 1) {
   add({ id: 'projects', theme: 'cream', dur: 8500, energy: 3, html: () => `
     ${shapes([{k:'flower',x:66,y:-6,w:44,c:'#E2653A',t:20}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your top projects</div>
-      <div class="h2 a mt1" style="--d:.2s">The places you kept coming back to.</div>
+      <div class="kicker a" style="--d:.1s">${tr('Your top projects', 'Seus projetos favoritos')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr('The places you kept coming back to.', 'Os lugares para onde você sempre voltava.')}</div>
       <div class="hero1 a mt3" style="--d:.5s;background:#161412;color:#F3EEE3">
         <div class="disc" style="background:#E2653A;color:#161412">1</div>
-        <div style="min-width:0"><div class="h2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p1.name)}</div><div class="small" style="opacity:.8">${fmt(p1.hours)} hours &#183; ${plural(p1.sessions, 'session')}</div></div>
+        <div style="min-width:0"><div class="h2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm(p1.name))}</div><div class="small" style="opacity:.8">${fmt(p1.hours)} ${tr('hours', 'horas')} &#183; ${tr(plural(p1.sessions, 'session'), plural(p1.sessions, 'sessão', 'sessões'))}</div></div>
       </div>
-      <div class="rank">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i*.15}s"><span class="n">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>${fmt(p.hours)} hours &#183; ${plural(p.prompts, 'prompt')}</small></span></div>`).join('')}</div>
+      <div class="rank">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i*.15}s"><span class="n">${i+2}</span><span class="t"><b>${esc(nm(p.name))}</b><small>${fmt(p.hours)} ${tr('hours', 'horas')} &#183; ${plural(p.prompts, 'prompt')}</small></span></div>`).join('')}</div>
     </div>` });
 }
 
@@ -449,18 +488,18 @@ if (CH && CH.conversations) {
   add({ id: 'chat', theme: 'cream', dur: 9000, energy: 3, html: () => `
     ${shapes([{k:'circle',x:66,y:16,w:42,c:'#6C4BFF',t:18}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">In the Claude app</div>
-      <div class="h2 a mt1" style="--d:.2s">You started</div>
+      <div class="kicker a" style="--d:.1s">${tr('In the Claude app', 'No app do Claude')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr('You started', 'Você começou')}</div>
       <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(CH.conversations), 34)}cqw" data-count="${CH.conversations}">0</div>
-      <div class="h2 a" style="--d:.5s">chats with Claude.</div>
+      <div class="h2 a" style="--d:.5s">${tr('chats with Claude.', 'conversas com o Claude.')}</div>
       <div class="tiles mt3">
-        <div class="tile pop" style="--d:.9s;background:#161412;color:#FFF6EA"><b data-count="${CH.messages}">0</b><span>messages back and forth</span></div>
-        ${CH.artifacts ? `<div class="tile pop" style="--d:1.05s;background:#E2653A;color:#161412"><b data-count="${CH.artifacts}">0</b><span>artifacts Claude made for you</span></div>` : ''}
-        ${CH.projects ? `<div class="tile pop" style="--d:1.2s;background:#6C4BFF;color:#FFF8EE"><b>${fmt(CH.projects)}</b><span>${CH.projects === 1 ? 'project' : 'projects'} you set up</span></div>` : ''}
-        ${CH.attachments ? `<div class="tile pop" style="--d:1.35s;background:#FFF6EA;color:#161412"><b data-count="${CH.attachments}">0</b><span>files you shared</span></div>` : ''}
+        <div class="tile pop" style="--d:.9s;background:#161412;color:#FFF6EA"><b data-count="${CH.messages}">0</b><span>${tr('messages back and forth', 'mensagens trocadas')}</span></div>
+        ${CH.artifacts ? `<div class="tile pop" style="--d:1.05s;background:#E2653A;color:#161412"><b data-count="${CH.artifacts}">0</b><span>${tr('artifacts Claude made for you', 'artifacts que o Claude fez para você')}</span></div>` : ''}
+        ${CH.projects ? `<div class="tile pop" style="--d:1.2s;background:#6C4BFF;color:#FFF8EE"><b>${fmt(CH.projects)}</b><span>${PT ? (CH.projects === 1 ? 'projeto que você criou' : 'projetos que você criou') : (CH.projects === 1 ? 'project' : 'projects') + ' you set up'}</span></div>` : ''}
+        ${CH.attachments ? `<div class="tile pop" style="--d:1.35s;background:#FFF6EA;color:#161412"><b data-count="${CH.attachments}">0</b><span>${tr('files you shared', 'arquivos que você compartilhou')}</span></div>` : ''}
       </div>
       <div class="spacer"></div>
-      ${CH.longest ? `<div class="h3 a" style="--d:1.9s">Your longest chat, "${esc(CH.longest.name)}", went ${fmt(CH.longest.messages)} messages deep.</div>` : ''}
+      ${CH.longest ? `<div class="h3 a" style="--d:1.9s">${tr(`Your longest chat, "${esc(CH.longest.name)}", went ${fmt(CH.longest.messages)} messages deep.`, `Sua conversa mais longa, "${esc(nm(CH.longest.name))}", chegou a ${fmt(CH.longest.messages)} mensagens.`)}</div>` : ''}
     </div>` });
 }
 
@@ -471,11 +510,11 @@ if (CH && CH.conversations) {
     add({ id: 'skills', theme: 'forest', dur: 8500, energy: 3, html: () => `
       ${shapes([{k:'stripes',x:64,y:4,w:40,c:'#FFC53D',o:.7,r:-10},{k:'circle',x:-20,y:80,w:48,c:'#A3F0C4',o:.25}])}
       <div class="content">
-        <div class="kicker a" style="--d:.1s">On repeat</div>
-        <div class="h2 a mt1" style="--d:.2s">Your most-played ${(D.skills || []).length ? 'skills' : 'commands'}.</div>
-        <div class="rank mt3">${list.slice(0, 5).map((s, i) => `<div class="row slideL" style="--d:${.5 + i*.18}s"><span class="n" style="color:#FFC53D">${i+1}</span><span class="t"><b>/${esc(s.name)}</b><small>played ${plural(s.count, 'time')}</small></span></div>`).join('')}</div>
+        <div class="kicker a" style="--d:.1s">${tr('On repeat', 'No repeat')}</div>
+        <div class="h2 a mt1" style="--d:.2s">${PT ? ((D.skills || []).length ? 'Suas skills mais tocadas.' : 'Seus comandos mais tocados.') : `Your most-played ${(D.skills || []).length ? 'skills' : 'commands'}.`}</div>
+        <div class="rank mt3">${list.slice(0, 5).map((s, i) => `<div class="row slideL" style="--d:${.5 + i*.18}s"><span class="n" style="color:#FFC53D">${i+1}</span><span class="t"><b>/${esc(s.name)}</b><small>${PT ? `${(D.skills || []).length ? 'tocada' : 'tocado'} ${plural(s.count, 'vez', 'vezes')}` : `played ${plural(s.count, 'time')}`}</small></span></div>`).join('')}</div>
         <div class="spacer"></div>
-        <div class="body a" style="--d:1.8s">/${esc(list[0].name)} was your song of the year.</div>
+        <div class="body a" style="--d:1.8s">${tr(`/${esc(list[0].name)} was your song of the year.`, `/${esc(list[0].name)} foi a sua música do ano.`)}</div>
       </div>` });
   }
 }
@@ -483,14 +522,14 @@ if (CH && CH.conversations) {
 // 12. Tools
 if ((D.tools || []).length) {
   const tl = D.tools.slice(0, 6); const max = tl[0].count || 1;
-  const label = n => n === 'MCP' ? 'Connectors (MCP)' : n === 'Task' || n === 'Agent' ? 'Subagents' : n;
+  const label = n => n === 'MCP' ? tr('Connectors (MCP)', 'Conectores (MCP)') : n === 'Task' || n === 'Agent' ? tr('Subagents', 'Subagentes') : n;
   add({ id: 'tools', theme: 'ink', dur: 8000, energy: 3, html: () => `
     ${shapes([{k:'half',x:66,y:-10,w:46,c:'#6C4BFF',t:14,o:.8}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Claude's toolbox</div>
-      <div class="h2 a mt1" style="--d:.2s">Your most-used tool was <span style="color:#C8F43A">${esc(label(tl[0].name))}</span>.</div>
+      <div class="kicker a" style="--d:.1s">${tr("Claude's toolbox", 'A caixa de ferramentas do Claude')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr('Your most-used tool was', 'Sua ferramenta mais usada foi')} <span style="color:#C8F43A">${esc(label(tl[0].name))}</span>.</div>
       <div class="big a" style="--d:.5s;font-size:${bigSize(fmt(tl[0].count), 30)}cqw;margin-top:3cqw" data-count="${tl[0].count}">0</div>
-      <div class="small a" style="--d:.6s">times Claude reached for it</div>
+      <div class="small a" style="--d:.6s">${tr('times Claude reached for it', 'vezes que o Claude recorreu a ela')}</div>
       <div class="spacer"></div>
       <div class="rank">${tl.map((t, i) => `<div class="barrow a" style="--d:${1 + i*.12}s"><span class="lab">${esc(label(t.name))}</span><span class="track" style="background:rgba(255,255,255,.08)"><span class="fill" data-w="${Math.max(3, t.count / max * 100)}" style="background:${i ? '#F3EEE3' : '#C8F43A'}"></span></span><span class="val">${short(t.count)}</span></div>`).join('')}</div>
     </div>` });
@@ -498,7 +537,7 @@ if ((D.tools || []).length) {
 
 // 13. Use cases ("genres")
 if ((D.useCases || []).length) {
-  const uc = D.useCases.filter(u => u.name !== 'Everything else').slice(0, 6);
+  const uc = D.useCases.filter(u => (u.key || u.name) !== 'Everything else').slice(0, 6);
   const top1 = uc[0] || D.useCases[0];
   const cols = ['#161412', '#6C4BFF', '#E2653A', '#FFF6EA', '#0F3B2D', '#55C6F5'];
   const fg = ['#FF7AB8', '#FFF8EE', '#161412', '#161412', '#A3F0C4', '#161412'];
@@ -515,8 +554,8 @@ if ((D.useCases || []).length) {
     if (ok) break; }
   add({ id: 'usecases', theme: 'pink', dur: 8500, energy: 3, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your genres</div>
-      <div class="h2 a mt1" style="--d:.2s">You used Claude for ${plural(D.useCases.length, 'kind')} of work. Your top genre was ${esc(top1.name)}.</div>
+      <div class="kicker a" style="--d:.1s">${tr('Your genres', 'Seus gêneros')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr(`You used Claude for ${plural(D.useCases.length, 'kind')} of work. Your top genre was ${esc(top1.name)}.`, `Você usou o Claude para ${plural(D.useCases.length, 'tipo')} de trabalho. Seu gênero favorito foi ${esc(top1.name)}.`)}</div>
       <div style="position:relative;width:${W}cqw;height:${H}cqw;margin-top:4cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.5cqw"><div><div style="font-weight:800;font-size:${Math.max(3, c.r/3.2)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:700;font-size:${Math.max(2.4, c.r/7)}cqw;line-height:1.1;margin-top:.6cqw">${esc(c.u.name)}</div></div></div>`).join('')}</div>
     </div>` });
 }
@@ -527,8 +566,8 @@ if ((D.langs || []).length) {
   add({ id: 'langs', theme: 'sky', dur: 7000, energy: 2, html: () => `
     ${shapes([{k:'grid',x:66,y:70,w:34,c:'#161412',o:.5},{k:'star',x:-10,y:-4,w:34,c:'#FFF6EA',r:90}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Languages</div>
-      <div class="h1 a mt1" style="--d:.2s">Your top language was ${esc(L[0].name)}.</div>
+      <div class="kicker a" style="--d:.1s">${tr('Languages', 'Linguagens')}</div>
+      <div class="h1 a mt1" style="--d:.2s">${tr('Your top language was', 'Sua linguagem favorita foi')} ${esc(L[0].name)}.</div>
       <div class="a mt3" style="--d:.7s;display:flex;height:14cqw;border-radius:4cqw;overflow:hidden">${L.map((l, i) => `<div style="flex:${l.share};background:${lc[i]}"></div>`).join('')}</div>
       <div class="rank mt2">${L.map((l, i) => `<div class="row slideL" style="--d:${1 + i*.1}s"><span style="width:5cqw;height:5cqw;border-radius:50%;background:${lc[i]}"></span><span class="t"><b style="font-size:5cqw">${esc(l.name)}</b></span><span class="small" style="opacity:1">${pct(l.share)}</span></div>`).join('')}</div>
     </div>` });
@@ -542,42 +581,57 @@ if ((D.langs || []).length) {
     return `<line x1="${50 + r0*Math.cos(a)}" y1="${50 + r0*Math.sin(a)}" x2="${50 + r1*Math.cos(a)}" y2="${50 + r1*Math.sin(a)}" stroke="${h === ph ? '#FF7AB8' : '#F3EEE3'}" stroke-width="3.4" stroke-linecap="round" class="pop" style="--d:${(.6 + h*.04).toFixed(2)}s;transform-origin:50px 50px"/>`; }).join('');
   add({ id: 'clock', theme: 'night', dur: 8000, energy: 2, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your Claude clock</div>
-      <div class="h1 a mt1" style="--d:.2s">You're ${/^[aeiou]/i.test(D.clock?.label || 'Builder') ? 'an' : 'a'} <span style="color:#FF7AB8">${esc(D.clock?.label || 'Builder')}</span>.</div>
+      <div class="kicker a" style="--d:.1s">${tr('Your Claude clock', 'Seu relógio Claude')}</div>
+      <div class="h1 a mt1" style="--d:.2s">${tr("You're", 'Você é')} ${D.clock?.article || (PT ? g('uma', 'um') : /^[aeiou]/i.test(D.clock?.label || 'Builder') ? 'an' : 'a')} <span style="color:#FF7AB8">${esc(D.clock?.label || 'Builder')}</span>.</div>
       <svg viewBox="0 0 100 100" class="mt2" style="width:78cqw;align-self:center;overflow:visible">${bars}
         <text x="50" y="47" text-anchor="middle" fill="#F3EEE3" style="font:800 7px var(--display)">${esc(D.clock?.peakLabel || '')}</text>
-        <text x="50" y="56" text-anchor="middle" fill="#F3EEE3" opacity=".7" style="font:500 3.2px var(--mono)">PEAK HOUR</text>
-        ${[['12a',50,1.5],['6a',99,51],['12p',50,100],['6p',1,51]].map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#F3EEE3" opacity=".55" style="font:500 3px var(--mono)">${t}</text>`).join('')}
+        <text x="50" y="56" text-anchor="middle" fill="#F3EEE3" opacity=".7" style="font:500 3.2px var(--mono)">${tr('PEAK HOUR', 'HORÁRIO DE PICO')}</text>
+        ${(PT ? [['0h',50,1.5],['6h',99,51],['12h',50,100],['18h',1,51]] : [['12a',50,1.5],['6a',99,51],['12p',50,100],['6p',1,51]]).map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#F3EEE3" opacity=".55" style="font:500 3px var(--mono)">${t}</text>`).join('')}
       </svg>
       <div class="spacer"></div>
-      ${topDay ? `<div class="h3 a" style="--d:1.8s">Your busiest day of the week: ${topDay}.</div>` : ''}
+      ${topDay ? `<div class="h3 a" style="--d:1.8s">${tr('Your busiest day of the week:', 'Seu dia mais movimentado da semana:')} ${topDay}.</div>` : ''}
     </div>` });
 }
 
 // 16. Biggest day
 if (D.biggestDay) {
   const b = D.biggestDay, ls = D.longestSession;
-  const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120 ? `${Math.floor(ls.minutes/60)} hours ${ls.minutes % 60} minutes` : `${ls.minutes} minutes`) : null;
+  const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120
+    ? tr(`${Math.floor(ls.minutes/60)} hours ${ls.minutes % 60} minutes`, `${Math.floor(ls.minutes/60)} horas e ${ls.minutes % 60} minutos`)
+    : tr(`${ls.minutes} minutes`, `${ls.minutes} minutos`)) : null;
+  const lsWhere = ls && ls.project ? (PT ? (ls.project === 'Claude app chats' ? ' nas conversas do app do Claude' : ' em ' + esc(ls.project)) : ' in ' + esc(ls.project)) : '';
   add({ id: 'bigday', theme: 'orange', dur: 8500, energy: 3, html: () => `
     ${shapes([{k:'circle',x:70,y:58,w:44,c:'#161412',t:20}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your biggest day</div>
-      <div class="h1 a mt1" style="--d:.2s">${dateLong(b.date)} was a big one.</div>
+      <div class="kicker a" style="--d:.1s">${tr('Your biggest day', 'Seu maior dia')}</div>
+      <div class="h1 a mt1" style="--d:.2s">${tr(`${dateLong(b.date)} was a big one.`, `${dateLong(b.date)} foi um dia e tanto.`)}</div>
       <div class="tiles mt3">
         <div class="tile pop" style="--d:.7s;background:#161412;color:#FFF6EA"><b data-count="${b.prompts}">0</b><span>prompts</span></div>
         <div class="tile pop" style="--d:.85s;background:#FFF6EA;color:#161412"><b>${fmt(b.sessions)}</b><span>${sessWord}</span></div>
-        ${b.claudeHours ? `<div class="tile pop" style="--d:1s;background:#FFF6EA;color:#161412"><b>${b.claudeHours}</b><span>hours of Claude work${b.hours && b.claudeHours > b.hours * 1.2 ? ' in ' + b.hours + ' real hours' : ''}</span></div>` : ''}
+        ${b.claudeHours ? `<div class="tile pop" style="--d:1s;background:#FFF6EA;color:#161412"><b>${dec(String(b.claudeHours))}</b><span>${tr('hours of Claude work', 'horas de trabalho do Claude')}${b.hours && b.claudeHours > b.hours * 1.2 ? tr(' in ' + b.hours + ' real hours', ' em ' + dec(String(b.hours)) + ' horas reais') : ''}</span></div>` : ''}
         <div class="tile pop" style="--d:1.15s;background:#161412;color:#FFF6EA"><b>${DAYS[dt(b.date).getDay()].slice(0,3)}</b><span>${DAYS[dt(b.date).getDay()]}, ${dateLong(b.date)}</span></div>
       </div>
       <div class="spacer"></div>
-      ${lsTxt ? `<div class="h3 a" style="--d:1.8s">Your longest session ran ${lsTxt}${ls.project ? ' in ' + esc(ls.project) : ''}.</div>` : ''}
+      ${lsTxt ? `<div class="h3 a" style="--d:1.8s">${tr('Your longest session ran', 'Sua sessão mais longa durou')} ${lsTxt}${lsWhere}.</div>` : ''}
     </div>` });
 }
 
 // 17. The receipts
 {
   const r = D.receipts || {};
-  const all = [
+  const all = PT ? [
+    { v: r.absolutelyRight, l: 'vezes que o Claude disse "Você está absolutamente certo"', q: r.absolutelyRight ? (r.absolutelyRight > 50 ? 'Ele falou sério todas as vezes.' : 'O Claude está trabalhando nisso.') : 'Zero. O Claude amadureceu este ano.', force: true },
+    { v: r.please, l: 'vezes que você disse "por favor"', q: r.please ? 'O Claude percebeu.' : `Nenhuma. ${g('Ousada', 'Ousado')}.`, force: true },
+    { v: r.interrupts, l: 'vezes que você apertou Esc no meio da resposta', q: 'Você sabe o que quer.', force: true },
+    { v: r.thanks, l: 'vezes que você agradeceu', q: 'Educação nunca sai de moda.' },
+    { v: r.pushback, l: 'vezes que você disse que o Claude errou', q: 'Mantendo a honestidade.' },
+    { v: r.wow, l: 'vezes que o Claude ganhou um "uau" ou "perfeito"', q: 'Foram dias bons.' },
+    { v: r.swears, l: 'vezes que você xingou o Claude', q: 'Acontece com os melhores.' },
+    { v: T.commits, l: 'commits que o Claude te ajudou a entregar', q: 'Direto pro ar.' },
+    { v: T.subagents, l: 'subagentes que você colocou para trabalhar', q: 'Seu próprio time.' },
+    { v: T.linesWritten, l: 'linhas de código e texto que o Claude escreveu', q: 'Linha por linha.' },
+    { v: r.allCaps, l: 'prompts digitados EM CAPS LOCK', q: 'A GENTE OUVIU.' },
+  ] : [
     { v: r.absolutelyRight, l: 'times Claude said "You\'re absolutely right"', q: r.absolutelyRight ? (r.absolutelyRight > 50 ? 'It meant it every time.' : 'Claude has been working on it.') : 'Zero. Claude grew up this year.', force: true },
     { v: r.please, l: 'times you said please', q: r.please ? 'Claude noticed.' : 'Not once. Bold.', force: true },
     { v: r.interrupts, l: 'times you hit Esc mid-answer', q: 'You know what you want.', force: true },
@@ -596,9 +650,9 @@ if (D.biggestDay) {
   const tc = [['#161412','#C8F43A'],['#FFF6EA','#161412'],['#E2653A','#161412'],['#FF7AB8','#161412'],['#161412','#FFF6EA'],['#55C6F5','#161412']];
   add({ id: 'receipts', theme: 'violet', dur: 10000, energy: 3, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">The receipts</div>
-      <div class="h2 a mt1" style="--d:.2s">We counted the little things too.</div>
-      <div class="tiles mt2" style="flex:1;grid-auto-rows:1fr">${tiles.map((t, i) => `<div class="tile pop" style="--d:${.5 + i*.22}s;background:${tc[i][0]};color:${tc[i][1]};min-height:0"><b data-count="${t.v || 0}" style="font-size:${(t.v||0) > 99999 ? 7.4 : 9.5}cqw">0</b><span>${esc(t.l)}</span><em>${esc(t.q)}</em></div>`).join('')}</div>
+      <div class="kicker a" style="--d:.1s">${tr('The receipts', 'Os recibos')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr('We counted the little things too.', 'A gente contou as pequenas coisas também.')}</div>
+      <div class="tiles fit mt2">${tiles.map((t, i) => `<div class="tile pop" style="--d:${.5 + i*.22}s;background:${tc[i][0]};color:${tc[i][1]}"><b data-count="${t.v || 0}" style="font-size:${(t.v||0) > 99999 ? 6.6 : 8.2}cqw">0</b><span>${esc(t.l)}</span><em>${esc(t.q)}</em></div>`).join('')}</div>
     </div>` });
 }
 
@@ -607,12 +661,12 @@ if ((D.value?.usd || 0) > 0) {
   add({ id: 'value', theme: 'ink', dur: 9000, energy: 4, cue: 'impact', html: () => `
     ${shapes([{k:'star',x:58,y:54,w:46,c:'#FFC53D',t:30,r:180,o:.9},{k:'circle',x:-14,y:60,w:30,c:'#E2653A'}])}
     <div class="content">
-      <div class="kicker a" style="--d:.1s">The bill you didn't pay</div>
-      <div class="h2 a mt1" style="--d:.2s">At API prices, your year with Claude was worth</div>
-      <div class="big a" style="--d:.5s;color:#FFC53D;font-size:${D.value.usd >= 100000 ? 19 : 23}cqw;margin-top:3cqw">$<span data-count="${D.value.usd}">0</span></div>
-      <div class="h3 a mt2" style="--d:1.3s">That's about $${fmt(D.value.perActiveDay)} for every day you showed up, across ${short(T.tokens)} tokens.</div>
+      <div class="kicker a" style="--d:.1s">${tr("The bill you didn't pay", 'A conta que você não pagou')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr('At API prices, your year with Claude was worth', 'Pelos preços da API, o seu ano com o Claude valeu')}</div>
+      <div class="big a" style="--d:.5s;color:#FFC53D;font-size:${D.value.usd >= 100000 ? 19 : 23}cqw;margin-top:3cqw">${tr('$', 'US$')}<span data-count="${D.value.usd}">0</span></div>
+      <div class="h3 a mt2" style="--d:1.3s">${tr(`That's about $${fmt(D.value.perActiveDay)} for every day you showed up, across ${short(T.tokens)} tokens.`, `Isso dá uns US$ ${fmt(D.value.perActiveDay)} por dia em que você apareceu, em ${short(T.tokens)} de tokens.`)}</div>
       <div class="spacer"></div>
-      <div class="foot a" style="--d:1.8s">Estimate: your token counts times Anthropic's list prices per model. If you're on a subscription, this is not what you paid.</div>
+      <div class="foot a" style="--d:1.8s">${tr("Estimate: your token counts times Anthropic's list prices per model. If you're on a subscription, this is not what you paid.", 'Estimativa: os seus tokens vezes os preços de tabela da Anthropic para cada modelo. Se você tem assinatura, não foi isso que você pagou.')}</div>
     </div>` });
 }
 
@@ -621,13 +675,13 @@ if (D.value?.topPct != null) {
   const tp = D.value.topPct; const lit = Math.max(1, Math.round(tp * 10));
   add({ id: 'toppct', theme: 'violet', dur: 9000, energy: 4, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">How you stack up</div>
-      <div class="h2 a mt1" style="--d:.2s">You're in the</div>
-      <div class="big pop" style="--d:.4s;color:#C8F43A;font-size:30cqw">top ${tp}%</div>
-      <div class="h2 a" style="--d:.7s">of Claude Code users.</div>
+      <div class="kicker a" style="--d:.1s">${tr('How you stack up', 'Como você se compara')}</div>
+      <div class="h2 a mt1" style="--d:.2s">${tr("You're in the", 'Você está no')}</div>
+      <div class="big pop" style="--d:.4s;color:#C8F43A;font-size:30cqw">top ${dec(String(tp))}%</div>
+      <div class="h2 a" style="--d:.7s">${tr('of Claude Code users.', 'dos usuários do Claude Code.')}</div>
       <div class="dots mt3 a" style="--d:1s">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < lit ? 'me' : ''}"></i>`).reverse().join('')}</div>
       <div class="spacer"></div>
-      <div class="foot a" style="--d:1.6s">Estimated from your daily usage against Anthropic's published Claude Code benchmark (about $13 a day on average, under $30 for 90% of users). Each dot is 1 in 1,000.</div>
+      <div class="foot a" style="--d:1.6s">${tr("Estimated from your daily usage against Anthropic's published Claude Code benchmark (about $13 a day on average, under $30 for 90% of users). Each dot is 1 in 1,000.", 'Estimativa a partir do seu uso diário, comparado à referência publicada pela Anthropic para o Claude Code (cerca de US$ 13 por dia em média, menos de US$ 30 para 90% dos usuários). Cada ponto é 1 em 1.000.')}</div>
     </div>` });
 }
 
@@ -637,36 +691,50 @@ if (D.value?.topPct != null) {
   add({ id: 'persona-tease', theme: 'night', dur: 4200, energy: 2, cue: 'riser', html: () => `
     ${shapes([{k:'flower',x:-20,y:56,w:80,c:'#6C4BFF',t:10,o:.7},{k:'flower',x:46,y:-10,w:70,c:'#FF7AB8',t:12,o:.6}])}
     <div class="content" style="justify-content:center">
-      <div class="h2 a" style="--d:.1s">One more thing.</div>
-      <div class="h1 a mt2" style="--d:1.1s">We figured out your Claude personality.</div>
+      <div class="h2 a" style="--d:.1s">${tr('One more thing.', 'Só mais uma coisa.')}</div>
+      <div class="h1 a mt2" style="--d:1.1s">${tr('We figured out your Claude personality.', 'Descobrimos a sua personalidade Claude.')}</div>
     </div>` });
   const c1 = p.colors?.[0] || '#6C4BFF', c2 = p.colors?.[1] || '#FF7AB8';
   add({ id: 'persona', theme: 'ink', dur: 11000, energy: 4, cue: 'impact', bg: c1, html: () => `
-    <div class="aura"><i style="width:90cqw;height:90cqw;left:-20cqw;top:-10cqw;background:${c1}"></i><i style="width:80cqw;height:80cqw;right:-25cqw;top:40cqh;background:${c2};animation-delay:-3s"></i><i style="width:60cqw;height:60cqw;left:10cqw;bottom:-20cqw;background:#161412;opacity:.6;animation-delay:-6s"></i></div>
+    <div class="aura"><i style="width:90cqw;height:90cqw;left:-20cqw;top:-10cqw;background:${c1}"></i><i style="width:80cqw;height:80cqw;right:-25cqw;top:71cqw;background:${c2};animation-delay:-3s"></i><i style="width:60cqw;height:60cqw;left:10cqw;bottom:-20cqw;background:#161412;opacity:.6;animation-delay:-6s"></i></div>
     <div class="content" style="color:#fff;text-shadow:0 .4cqw 2cqw rgba(0,0,0,.25)">
-      <div class="kicker a" style="--d:.1s">Your Claude personality</div>
-      <div class="h1 pop mt1" style="--d:.3s;font-size:15cqw">${esc(p.name || 'The Builder')}</div>
+      <div class="kicker a" style="--d:.1s">${tr('Your Claude personality', 'Sua personalidade Claude')}</div>
+      <div class="h1 pop mt1" style="--d:.3s;font-size:15cqw">${esc(p.name || tr('The Builder', g('A Construtora', 'O Construtor')))}</div>
       <div class="h3 a mt2" style="--d:.8s">${esc(p.tagline || '')}</div>
       <div class="code mt3">${(p.legend || []).map((l, i) => `<div class="pop" style="--d:${1.2 + i*.15}s"><b>${l.letter}</b><small>${esc(l.word)}</small></div>`).join('')}</div>
       <div class="body a mt3" style="--d:1.9s">${esc(p.desc || '')}</div>
       <div class="spacer"></div>
       ${(p.traits || []).length ? `<div class="traits">${p.traits.slice(0, 4).map((t, i) => `<div class="trait a" style="--d:${2.1 + i*.15}s"><span>${esc(t.label)}</span><span class="tm"><i style="width:${Math.round(Math.max(.04, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}%</span></div>`).join('')}</div>` : ''}
-      ${p.runnerUp ? `<div class="small a mt2" style="--d:2.8s;opacity:.9">Runner-up: ${esc(p.runnerUp)}</div>` : ''}
+      ${p.runnerUp ? `<div class="small a mt2" style="--d:2.8s;opacity:.9">${tr('Runner-up:', 'Em segundo lugar:')} ${esc(p.runnerUp)}</div>` : ''}
     </div>` });
 }
 
 // 22. Summary share card
 add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
   <div class="content">
-    <div class="kicker a" style="--d:.1s;text-align:center">Your ${YEAR} Claude Wrapped</div>
-    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Your Claude Wrapped summary card">
+    <div class="kicker a" style="--d:.1s;text-align:center">${tr(`Your ${YEAR} Claude Wrapped`, `Seu Claude Wrapped ${YEAR}`)}</div>
+    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="${tr('Your Claude Wrapped summary card', 'O card de resumo do seu Claude Wrapped')}">
     <div class="swatches" id="swatches"></div>
-    <div class="actions"><button id="saveBtn">Save image</button><button class="ghost" id="shareBtn">Share</button><button class="ghost" id="replayBtn">Replay</button></div>
-    ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.</div>` : ''}
-    <div class="presented">Presented by <img src="${LOGO_DARK}" alt="AIS"></div>
-    <div class="unofficial">An unofficial fan project. Not affiliated with Anthropic or Spotify.</div>
+    <div class="actions"><button id="saveBtn">${tr('Save image', 'Salvar imagem')}</button><button class="ghost" id="shareBtn">${tr('Share', 'Compartilhar')}</button><button class="ghost" id="replayBtn">${tr('Replay', 'Rever')}</button></div>
+    ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">${PT
+      ? `Seu histórico ${CH ? 'do Claude Code ' : ''}começa em ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Por padrão, o Claude Code apaga sessões antigas depois de 30 dias. Coloque "cleanupPeriodDays": 400 em ~/.claude/settings.json para ter um Wrapped completo no ano que vem.`
+      : `Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.`}</div>` : ''}
+    <div class="presented">${tr('Presented by', 'Apresentado por')} <img src="${LOGO_DARK}" alt="AIS"></div>
+    <div class="unofficial">${tr('An unofficial fan project. Not affiliated with Anthropic or Spotify.', 'Um projeto de fã, não oficial. Sem ligação com a Anthropic ou o Spotify.')}</div>
   </div>`,
-  enter(el) { Card.mount(el); } });
+  enter(el) { Card.mount(el); },
+  async finish(el) { const img = el.querySelector('#cardImg'), b = Card.blob;
+    if (b) img.src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } });
+
+/* ============================== saving files ============================== */
+// Inside a claude.ai artifact, a plain <a download> is blocked, so use the viewer's downloads API when it's there.
+const DOWNLOADS = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function saveFile(blob, filename) {
+  const dl = await DOWNLOADS;
+  if (dl) { try { await dl.save({ filename, data: blob }); return; } catch (err) { if (!err || err.code !== 'host_unavailable') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
 
 /* ============================== share card (canvas, 1080x1920) ============================== */
 const Card = (() => {
@@ -692,54 +760,169 @@ const Card = (() => {
     x.fillStyle = th.ac; x.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 70 + 16 * Math.sin(a * 6); x.lineTo(980 + r * Math.cos(a), 170 + r * Math.sin(a)); } x.fill();
     // header
     x.fillStyle = th.fg; x.font = M(700, 30); x.fillText(`CLAUDE WRAPPED ${YEAR}`, 80, 120);
-    const nm = firstName ? `${firstName}'s year` : 'My year'; x.font = F(800, 96); x.fillText(ell(nm, 720), 80, 230);
-    x.font = F(800, 96); x.fillText('with Claude', 80, 322);
+    if (PT) { const head = firstName ? `O ano de ${firstName}` : 'Meu ano'; x.font = F(800, fit(head, 620, 96, 52)); x.fillText(ell(head, 620), 80, 230); }
+    else { const nm = firstName ? `${firstName}'s year` : 'My year'; x.font = F(800, 96); x.fillText(ell(nm, 720), 80, 230); }
+    x.font = F(800, 96); x.fillText(tr('with Claude', 'com o Claude'), 80, 322);
     // personality panel
     const p = D.personality || {};
+    const pname = p.name || tr('The Builder', g('A Construtora', 'O Construtor'));
     x.fillStyle = th.panel; roundRect(x, 70, 380, 940, 330, 44); x.fill();
-    x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText('MY CLAUDE PERSONALITY', 120, 450);
-    const ps = fit(p.name || 'The Builder', 840, 120, 60); x.font = F(800, ps); x.fillText(p.name || 'The Builder', 120, 450 + ps + 10);
+    x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText(tr('MY CLAUDE PERSONALITY', 'MINHA PERSONALIDADE CLAUDE'), 120, 450);
+    const ps = fit(pname, 840, 120, 60); x.font = F(800, ps); x.fillText(pname, 120, 450 + ps + 10);
     { const lg = (p.legend || []).map(l => `${l.letter} ${l.word}`).join('  ·  '); let fs = 34; x.font = M(700, fs); while (fs > 18 && x.measureText(lg).width > 840) { fs -= 1; x.font = M(700, fs); } x.fillText(lg, 120, 668); }
     // two columns
     const colY = 790; const col = (title, items, cx) => { x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(title, cx, colY);
       items.slice(0, 3).forEach((it, i) => { x.font = F(800, 46); x.fillText(`${i + 1}`, cx, colY + 80 + i * 74); x.font = F(700, 44); x.fillText(ell(it, 400), cx + 46, colY + 80 + i * 74); }); };
-    const genres = (D.useCases || []).filter(u => u.name !== 'Everything else').map(u => u.name);
-    if ((D.models || []).length) col('TOP MODELS', D.models.map(m => m.name), 80); else col('TOP GENRES', genres, 80);
+    const genres = (D.useCases || []).filter(u => (u.key || u.name) !== 'Everything else').map(u => u.name);
+    if ((D.models || []).length) col(tr('TOP MODELS', 'MODELOS FAVORITOS'), D.models.map(m => m.name), 80); else col(tr('TOP GENRES', 'GÊNEROS FAVORITOS'), genres, 80);
     const sk = (D.skills || []).length ? D.skills.map(s => '/' + s.name) : (D.slash || []).length ? D.slash.map(s => '/' + s.name) : (D.tools || []).map(t => t.name);
-    if (sk.length) col((D.skills || []).length || (D.slash || []).length ? 'TOP SKILLS' : 'TOP TOOLS', sk, 560);
-    else if (CH) col('IN THE CLAUDE APP', [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')], 560);
+    if (sk.length) col((D.skills || []).length || (D.slash || []).length ? tr('TOP SKILLS', 'SKILLS FAVORITAS') : tr('TOP TOOLS', 'FERRAMENTAS FAVORITAS'), sk, 560);
+    else if (CH) col(tr('IN THE CLAUDE APP', 'NO APP DO CLAUDE'), PT
+      ? [plural(CH.conversations, 'conversa'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'projeto')]
+      : [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')], 560);
     // stats grid
-    const stats = [[fmt(timeN), timeU + ' with Claude'], [fmt(T.prompts), 'prompts sent'], [fmt(T.activeDays), 'days active'],
-      D.value?.topPct != null ? [`Top ${D.value.topPct}%`, 'of Claude Code users'] : T.tokens ? [short(T.tokens), 'tokens'] : [fmt(T.chats || T.sessions), CH ? 'chats' : 'sessions']];
+    const stats = [[fmt(timeN), timeU + tr(' with Claude', ' com o Claude')], [fmt(T.prompts), tr('prompts sent', 'prompts enviados')], [fmt(T.activeDays), tr('days active', 'dias ativos')],
+      D.value?.topPct != null ? [`Top ${dec(String(D.value.topPct))}%`, tr('of Claude Code users', 'no Claude Code')] : T.tokens ? [short(T.tokens), 'tokens'] : [fmt(T.chats || T.sessions), CH ? tr('chats', 'conversas') : tr('sessions', 'sessões')]];
     stats.forEach(([v, l], i) => { const sx = 80 + (i % 2) * 480, sy = 1140 + Math.floor(i / 2) * 230;
       x.fillStyle = th.fg; x.globalAlpha = .12; roundRect(x, sx - 10, sy - 10, 450, 200, 30); x.fill(); x.globalAlpha = 1;
       const vs = fit(v, 400, 92, 44); x.font = F(800, vs); x.fillText(v, sx + 24, sy + 100); x.font = M(700, 26); x.fillText(l.toUpperCase(), sx + 24, sy + 160); });
     // top genre line
-    const g = (D.useCases || []).find(u => u.name !== 'Everything else');
-    x.fillStyle = th.fg; x.font = M(700, 26); x.fillText('TOP GENRE', 80, 1655); x.font = F(800, 52); x.fillText(ell(g ? g.name : 'Building', 920), 80, 1718);
+    const tg = (D.useCases || []).find(u => (u.key || u.name) !== 'Everything else');
+    x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(tr('TOP GENRE', 'GÊNERO FAVORITO'), 80, 1655); x.font = F(800, 52); x.fillText(ell(tg ? tg.name : tr('Building', 'Construção'), 920), 80, 1718);
     // footer: presented by AIS
     x.globalAlpha = .25; x.fillRect(80, 1770, 920, 3); x.globalAlpha = 1;
-    x.font = M(700, 24); x.fillText('PRESENTED BY', 80, 1846);
-    const logo = th.logo === 'dark' ? imgs.dark : imgs.light; if (logo) { const h = 62, w = logo.width * h / logo.height; x.drawImage(logo, 300, 1802, w, h); }
+    x.font = M(700, 24); const pby = tr('PRESENTED BY', 'APRESENTADO POR'); x.fillText(pby, 80, 1846);
+    const logoX = Math.max(300, 80 + x.measureText(pby).width + 28);
+    const logo = th.logo === 'dark' ? imgs.dark : imgs.light; if (logo) { const h = 62, w = logo.width * h / logo.height; x.drawImage(logo, logoX, 1802, w, h); }
     x.textAlign = 'right'; x.font = M(700, 24); x.fillText('/claude-wrapped', 1000, 1846); x.textAlign = 'left';
     return c;
   }
   function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
   async function render(el) { const c = await draw(); blob = await new Promise(r => c.toBlob(r, 'image/png')); const img = el.querySelector('#cardImg'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); }
   return {
+    get blob() { return blob; },
     mount(el) {
       const sw = el.querySelector('#swatches');
       sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.bg}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name} theme"></button>`).join('');
       sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
-      el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${YEAR}.png`; a.click(); };
+      el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (blob) saveFile(blob, `claude-wrapped-${YEAR}.png`); };
       el.querySelector('#shareBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], `claude-wrapped-${YEAR}.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `My ${YEAR} Claude Wrapped`, text: `My ${YEAR} Claude Wrapped. Make yours with /claude-wrapped` }); } catch {} }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: tr(`My ${YEAR} Claude Wrapped`, `Meu Claude Wrapped ${YEAR}`), text: tr(`My ${YEAR} Claude Wrapped. Make yours with /claude-wrapped`, `Meu Claude Wrapped ${YEAR}. Faça o seu com /claude-wrapped`) }); } catch {} }
         else { el.querySelector('#saveBtn').click(); } };
       el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
       render(el);
     },
   };
 })();
+
+/* ============================== slide export (PNG, 1080x1920) ============================== */
+// The download button saves the slide on screen as a 1080x1920 PNG, like a screenshot of it in its finished
+// state (counters done, bars full), without the progress bar and the top buttons. It is drawn through an SVG
+// <foreignObject> onto a canvas. All of it happens in
+// the browser. The only network requests are for the page's own Google Fonts, so the PNGs use them too.
+const Exporter = (() => {
+  // [file name EN, file name PT, label EN, label PT]
+  const META = {
+    card: ['card', 'card', 'Share card', 'Card final'], cover: ['cover', 'capa', 'Cover', 'Capa'], intro: ['intro', 'abertura', 'Intro', 'Abertura'],
+    first: ['first-prompt', 'primeiro-prompt', 'First prompt', 'Primeiro prompt'], days: ['days', 'dias', 'Days active', 'Dias ativos'],
+    hours: ['hours', 'horas', 'Hours', 'Horas'], words: ['words', 'palavras', 'Prompts and words', 'Prompts e palavras'],
+    'model-tease': ['model-teaser', 'suspense-modelo', 'Model teaser', 'Suspense: modelo'], model: ['model', 'modelo', 'Top model', 'Modelo favorito'],
+    projects: ['projects', 'projetos', 'Projects', 'Projetos'], chat: ['claude-app', 'app-do-claude', 'Claude app', 'App do Claude'],
+    skills: ['skills', 'skills', 'Skills', 'Skills'], tools: ['tools', 'ferramentas', 'Tools', 'Ferramentas'], usecases: ['genres', 'generos', 'Genres', 'Gêneros'],
+    langs: ['languages', 'linguagens', 'Languages', 'Linguagens'], clock: ['clock', 'relogio', 'Claude clock', 'Relógio'],
+    bigday: ['biggest-day', 'maior-dia', 'Biggest day', 'Maior dia'], receipts: ['receipts', 'recibos', 'Receipts', 'Recibos'],
+    value: ['value', 'valor', 'Value', 'Valor'], toppct: ['top-percent', 'top', 'Top percent', 'Top %'],
+    'persona-tease': ['personality-teaser', 'suspense-personalidade', 'Personality teaser', 'Suspense: personalidade'],
+    persona: ['personality', 'personalidade', 'Personality', 'Personalidade'],
+    quiz: ['quiz', 'quiz', 'Quiz', 'Joguinho'], summary: ['summary', 'resumo', 'Final screen', 'Tela final'],
+  };
+  const EXPORT_CSS = `
+.xport{position:relative!important}
+.xport .slide{opacity:1!important}
+.xport *,.xport *::before,.xport *::after{animation:none!important;transition:none!important}
+.xport .a,.xport .pop,.xport .slideL,.xport .fade,.xport .cal i,.xport .heat i,.xport .books i{opacity:1!important;transform:none!important}
+.xport .opt.wrong{opacity:.4!important}
+`;
+  let fontCss = null, busy = false;
+  const blobToData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+  const xml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // The page's Google Fonts, inlined as data URLs (latin subsets only), so text in the PNGs matches the page.
+  async function fonts() {
+    if (fontCss !== null) return fontCss;
+    try {
+      const link = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
+      const css = await (await fetch(link.href)).text();
+      const faces = css.split('/*').filter(b => /^\s*latin(-ext)?\s*\*\//.test(b)).map(b => b.slice(b.indexOf('*/') + 2));
+      fontCss = (await Promise.all(faces.map(async f => { const m = f.match(/url\((https:[^)]+)\)/); if (!m) return '';
+        return f.replace(m[1], await blobToData(await (await fetch(m[1])).blob())); }))).join('\n');
+    } catch { fontCss = ''; } // offline or blocked: fall back to the system fonts
+    return fontCss;
+  }
+
+  async function slidePng(i) {
+    const s = S[i], el = Player.el(i).cloneNode(true);
+    el.classList.add('active');
+    el.querySelectorAll('[data-count]').forEach(n => { n.textContent = fmt(+n.dataset.count || 0); });
+    el.querySelectorAll('[data-w]').forEach(f => { f.style.width = f.dataset.w + '%'; });
+    if (s.finish) await s.finish(el);
+    // every stylesheet on the page: a host such as the claude.ai artifact viewer can add its own before ours
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join(' ') + EXPORT_CSS;
+    const body = new XMLSerializer().serializeToString(el);
+    // Lay the slide out at the size it has on this screen, then scale it up to 1080x1920, so the PNG
+    // matches what you see, line breaks included, like a screenshot. It stays sharp: it is all vector.
+    // The scale is a CSS transform inside the foreignObject: Safari ignores a viewBox scale there.
+    const st = $('#stage'), w = st.offsetWidth, h = st.offsetHeight;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><foreignObject x="0" y="0" width="1080" height="1920">`
+      + `<div xmlns="http://www.w3.org/1999/xhtml" class="stage flush xport" style="width:${w}px;height:${h}px;transform:scale(${1080 / w});transform-origin:0 0;color:${P[s.theme].fg};font-family:var(--display)">`
+      + `<style>${xml(await fonts() + css)}</style>${body}<div class="grain"></div></div></foreignObject></svg>`;
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    await new Promise(r => setTimeout(r, 80)); // let the inlined fonts settle before drawing
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    c.getContext('2d').drawImage(img, 0, 0, 1080, 1920);
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('toBlob failed')), 'image/png'));
+  }
+
+  const mobile = () => matchMedia('(pointer: coarse)').matches;
+
+  // Save the slide on screen. Phones get the share sheet (Instagram, Save image), elsewhere it downloads.
+  async function saveCurrent() {
+    const btn = $('#btnSave'); if (busy) return;
+    const i = Player.idx, was = Player.paused; busy = true; btn.classList.add('busy'); Player.pause(true);
+    try {
+      const blob = await slidePng(i);
+      const name = `${String(i + 1).padStart(2, '0')}-${(META[S[i].id] || [S[i].id, S[i].id])[PT ? 1 : 0]}.png`;
+      const file = new File([blob], name, { type: 'image/png' });
+      let shared = false;
+      if (mobile() && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); shared = true; }
+        catch (err) { shared = !!err && err.name === 'AbortError'; }
+      }
+      if (!shared) await saveFile(blob, name);
+    } catch (err) { console.warn('slide export failed', err); }
+    busy = false; btn.classList.remove('busy'); Player.pause(was);
+  }
+
+  return { saveCurrent, slidePng };
+})();
+
+/* ============================== stage fit ============================== */
+// Size the 9:16 frame to the smaller side of the screen, centered, letterboxed if there's room left.
+function fitStage() {
+  const stage = $('#stage'), vv = window.visualViewport;
+  const W = vv ? vv.width : window.innerWidth, H = vv ? vv.height : window.innerHeight;
+  const phone = W <= 640 || H <= 520, margin = phone ? 0 : 28;
+  let s = Math.min(W / 1080, (H - margin) / 1920); if (!phone) s = Math.min(s, 940 / 1920);
+  stage.style.width = 1080 * s + 'px'; stage.style.height = 1920 * s + 'px';
+  stage.classList.toggle('flush', phone);
+  const side = W / 2 - 540 * s - 84;
+  $('#navPrev').style.left = side + 'px'; $('#navNext').style.right = side + 'px';
+}
+fitStage();
+window.addEventListener('resize', fitStage);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
 
 /* ============================== player ============================== */
 const Player = (() => {
@@ -806,6 +989,7 @@ const Player = (() => {
   stage.addEventListener('pointerleave', () => { clearTimeout(holdTimer); downAt = null; release(); });
   $('#navPrev').onclick = () => started && prev(); $('#navNext').onclick = () => started ? next() : begin();
   $('#btnPause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
+  $('#btnSave').onclick = e => { e.stopPropagation(); Exporter.saveCurrent(); };
   $('#btnSound').onclick = e => { e.stopPropagation(); Music.toggle(); updateSound(); };
   document.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); started ? next() : begin(); }
@@ -818,7 +1002,7 @@ const Player = (() => {
   show(0);
   document.getElementById('startBtn').onclick = e => { e.stopPropagation(); begin(); };
   raf = requestAnimationFrame(loop);
-  return { go: i => { if (!started) begin(); show(i); }, resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, count: S.length };
+  return { go: i => { if (!started) begin(); show(i); }, el: i => slides[i], resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, get paused() { return paused; }, pause: p => { if (started && p !== paused) setPaused(p); }, count: S.length };
 })();
 </script>
 </body>

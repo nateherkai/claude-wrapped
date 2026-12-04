@@ -3,6 +3,7 @@
 // Wrapped-style story page. Everything stays on this computer.
 //
 //   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder>] [--out <dir>] [--no-open]
+//                    [--lang pt-BR] [--gender f|m]
 //
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,6 +12,7 @@ import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawn } from 'node:child_process';
 import { scanChatExport } from './chat-export.mjs';
+import { normLang, strings } from './i18n.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -23,6 +25,9 @@ const OPEN = !argv.includes('--no-open');
 const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const LANG = normLang(arg('lang', 'en'));
+const GENDER = String(arg('gender', 'm')).toLowerCase().startsWith('f') ? 'f' : 'm';
+const LS = strings(LANG, GENDER); // null for English
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 
 // ---------- find transcripts ----------
@@ -332,8 +337,16 @@ const yearStart = `${YEAR}-01-01`;
 const codeFirstDay = codeDayKeys[0] || null;
 const coverageGap = codeFirstDay ? Math.round((new Date(codeFirstDay) - new Date(yearStart)) / 864e5) : 0;
 
+// ---------- language ----------
+const personaText = a => ({ ...a, ...(LS?.personas[a.key] || {}) });
+const personaOut = personaText(persona);
+const legendOut = c => (LS?.legend[c] || codeLegend[c]);
+const traitLabel = l => LS?.traits[l] || l;
+const clockOut = LS?.clock[clockLabel] || [/^[aeiou]/i.test(clockLabel) ? 'an' : 'a', clockLabel];
+const useCasesOut = useCases.slice(0, 8).map(u => ({ ...u, key: u.name, name: LS?.useCases[u.name] || u.name }));
+
 const data = {
-  version: 1, year: YEAR, name, generatedAt: new Date().toISOString(),
+  version: 1, year: YEAR, lang: LANG, gender: GENDER, name, generatedAt: new Date().toISOString(),
   coverage: { firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
   totals: {
     sessions: sessionsMain.length + (A.extraSessions || 0), prompts: A.prompts || 0, replies: A.assistantTurns || 0,
@@ -351,8 +364,8 @@ const data = {
   projects: projects.slice(0, 5).map(p => ({ name: p.name, hours: Math.round(p.minutes / 6) / 10, sessions: p.sessions, prompts: p.prompts })),
   skills: top(A.skills, 5), slash: top(A.slash, 5), tools: top(A.tools, 8),
   mcp: top(Object.fromEntries(Object.entries(A.mcp || {}).filter(([k]) => !/^[0-9a-f]{8}-[0-9a-f]{4}/i.test(k))), 5), agentTypes: top(A.agentTypes, 5),
-  langs, useCases: useCases.slice(0, 8),
-  clock: { hours: A.hours, peakHour, peakLabel: fmtHour(peakHour), label: clockLabel }, weekdays: A.weekdays,
+  langs, useCases: useCasesOut,
+  clock: { hours: A.hours, peakHour, peakLabel: (LS?.hour || fmtHour)(peakHour), label: clockOut[1], article: clockOut[0] }, weekdays: A.weekdays,
   heat,
   biggestDay: biggest ? { date: biggest, prompts: A.days[biggest].prompts, hours: Math.round((wallByDay[biggest] || 0) / 6) / 10, claudeHours: Math.round(A.days[biggest].minutes / 6) / 10, sessions: A.days[biggest].sessions } : null,
   longestSession: longestSession ? { project: longestSession.project, minutes: longestSession.activeMin, date: dayKey(new Date(longestSession.start)), prompts: longestSession.prompts } : null,
@@ -363,11 +376,11 @@ const data = {
   },
   firstPrompt: A.firstPrompt ? { date: dayKey(new Date(A.firstPrompt.ts)), text: A.firstPrompt.text, project: A.firstPrompt.project } : null,
   entrypoints: A.entrypoints || {},
-  personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name,
-    code, legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),
+  personality: { key: persona.key, name: personaOut.name, tagline: personaOut.tagline, desc: personaOut.desc, colors: persona.colors, runnerUp: personaText(runnerUp).name,
+    code, legend: code.split('').map(c => ({ letter: c, word: legendOut(c)[0], line: legendOut(c)[1] })),
     traits: [
-      { label: 'Builder', value: traits.build }, { label: 'Night owl', value: traits.night },
-      { label: 'Delegator', value: traits.delegate }, { label: 'Marathoner', value: traits.marathon },
+      { label: traitLabel('Builder'), value: traits.build }, { label: traitLabel('Night owl'), value: traits.night },
+      { label: traitLabel('Delegator'), value: traits.delegate }, { label: traitLabel('Marathoner'), value: traits.marathon },
     ] },
 };
 

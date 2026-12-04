@@ -16,11 +16,32 @@ export const CATEGORIES = [
   ['Testing & review', /\b(test|tests|testing|review|audit|verify|check|qa|lint|coverage)\b/g],
 ];
 
+// Whole-word matcher that also works for accented words (\b only knows ASCII letters).
+const words = (list, flags = 'gu') => new RegExp(`(?<![\\p{L}\\p{N}_])(?:${list})(?![\\p{L}\\p{N}_])`, flags);
+
+// Portuguese keywords for the same genres, so prompts written in Portuguese are scored too.
+// Counted on top of the English ones, whatever language the page is shown in.
+export const CATEGORIES_PT = {
+  'Building apps & sites': words('construir|construa|desenvolver|desenvolva|aplicativo|p[áa]gina|componente|telas?|funcionalidade|implementar|implemente|jogo|prot[óo]tipo|sistema|plataforma|extens[ãa]o'),
+  'Fixing bugs': words('erro|erros|corrigir|corrija|corrige|consertar|conserta|conserte|quebrado|quebrou|travando|travou|falha|falhando|n[ãa]o funciona|n[ãa]o est[áa] funcionando|depurar'),
+  'Automation & agents': words('automatizar|automatize|automa[çc][ãa]o|fluxo|agente|agentes|agendar|agendado|agendamento|integra[çc][ãa]o|rob[ôo]|raspar'),
+  'Writing & content': words('escrever|escreva|reescrever|reescreva|texto|roteiro|roteiros|legenda|legendas|artigo|reda[çc][ãa]o|carta|t[íi]tulo|descri[çc][ãa]o|proposta|curr[íi]culo|carrossel'),
+  'Data & analysis': words('dados|analisar|analise|an[áa]lise|planilha|tabela|gr[áa]fico|relat[óo]rio|m[ée]tricas|n[úu]meros|estat[íi]sticas|previs[ãa]o'),
+  'Research & learning': words('pesquisar|pesquise|pesquisa|explique|explicar|o que [ée]|como funciona|como fa[çc]o|aprender|comparar|compare|resuma|resumir|resumo|entender|me ensine|ensinar|estudar|estudo|prova|flashcards|mat[ée]ria|aula'),
+  'Design & media': words('imagem|imagens|v[íi]deo|anima[çc][ãa]o|cor|cores|fonte|estilo|marca|identidade visual|foto|fotos|m[úu]sica|capa|banner|paleta|logotipo'),
+  'DevOps & setup': words('instalar|instale|instala[çc][ãa]o|configurar|configure|configura[çc][ãa]o|servidor|publicar|dom[íi]nio'),
+  'Refactoring & cleanup': words('refatorar|refatore|limpar|organizar|organize|renomear|renomeie|simplificar|simplifique|reorganizar|migrar|migra[çc][ãa]o'),
+  'Testing & review': words('testar|teste|testes|revisar|revise|revis[ãa]o|auditar|verificar|verifique|conferir|confira|checar'),
+};
+
 export function categorize(text) {
   if (!text) return 'Everything else';
   const t = text.toLowerCase();
   let cat = null, best = 0;
-  for (const [name, re] of CATEGORIES) { const m = t.match(re); if (m && m.length > best) { best = m.length; cat = name; } }
+  for (const [name, re] of CATEGORIES) {
+    const n = (t.match(re) || []).length + (t.match(CATEGORIES_PT[name]) || []).length;
+    if (n > best) { best = n; cat = name; }
+  }
   return cat || 'Everything else';
 }
 
@@ -56,18 +77,28 @@ export function newAgg() {
   };
 }
 
+// The receipts in Portuguese.
+const PT_PLEASE = words('por favor|pfv|pf|porfa', 'u');
+const PT_THANKS = words('obrigad[oa]s?|brigad[oa]|obg|valeu|vlw|agrade[çc]o', 'u');
+const PT_SORRY = words('desculpa|desculpe|foi mal|perd[ãa]o', 'u');
+const PT_SWEARS = words('porra|caralho|merda|pqp|vsf|aff+s?', 'u');
+const PT_PUSHBACK = words('t[áa] errad[oa]|est[áa] errad[oa]|ainda n[ãa]o (funciona|funcionou|deu certo|mudou)|ainda (t[áa]|est[áa]) (errad[oa]|quebrad[oa])|n[ãa]o era isso|n[ãa]o funcionou|tenta de novo|tente de novo|voc[êe] quebrou', 'u');
+const PT_WOW = words('uau|incr[íi]vel|perfeit[oa]|lind[oa]|amei|adorei|maravilhos[oa]|sensacional', 'u');
+const PT_RIGHT = words('absolutamente cert[oa]|toda a? ?raz[ãa]o', 'iu');
+const PT_GREATQ = words('[óo]tima pergunta|excelente pergunta', 'iu');
+
 // Counts one human prompt into the aggregate: words, the receipts, questions, and ALL CAPS.
 // Returns the prompt's word count.
 export function scorePrompt(A, prompt) {
   const words = wordCount(prompt);
   A.promptWords += words;
   const low = prompt.toLowerCase();
-  if (/\b(please|pls|plz)\b/.test(low)) A.please++;
-  if (/\b(thank you|thanks|thx|ty|appreciate it)\b/.test(low)) A.thanks++;
-  if (/\b(sorry|my bad|apologies)\b/.test(low)) A.sorry++;
-  if (/\b(wtf|wth|ffs|fuck\w*|shit\w*|damn\w*|goddamn|ugh+|bruh)\b/.test(low)) A.swears++;
-  if (/\b(that'?s wrong|still (not|broken|doesn'?t|isn'?t)|not what i (asked|wanted)|doesn'?t work|try again|you broke|nope)\b/.test(low)) A.pushback++;
-  if (/\b(wow|amazing|incredible|perfect|beautiful|love it|nailed it|awesome|insane)\b/.test(low)) A.wow++;
+  if (/\b(please|pls|plz)\b/.test(low) || PT_PLEASE.test(low)) A.please++;
+  if (/\b(thank you|thanks|thx|ty|appreciate it)\b/.test(low) || PT_THANKS.test(low)) A.thanks++;
+  if (/\b(sorry|my bad|apologies)\b/.test(low) || PT_SORRY.test(low)) A.sorry++;
+  if (/\b(wtf|wth|ffs|fuck\w*|shit\w*|damn\w*|goddamn|ugh+|bruh)\b/.test(low) || PT_SWEARS.test(low)) A.swears++;
+  if (/\b(that'?s wrong|still (not|broken|doesn'?t|isn'?t)|not what i (asked|wanted)|doesn'?t work|try again|you broke|nope)\b/.test(low) || PT_PUSHBACK.test(low)) A.pushback++;
+  if (/\b(wow|amazing|incredible|perfect|beautiful|love it|nailed it|awesome|insane)\b/.test(low) || PT_WOW.test(low)) A.wow++;
   if (prompt.includes('?')) A.questions++;
   const letters = prompt.replace(/[^A-Za-z]/g, '');
   if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.75) A.allCaps++;
@@ -77,6 +108,6 @@ export function scorePrompt(A, prompt) {
 // Counts one Claude reply's text: words and the catchphrases.
 export function scoreReply(A, text) {
   A.claudeWords += wordCount(text);
-  if (/absolutely right/i.test(text)) A.absolutelyRight++;
-  if (/great question/i.test(text)) A.greatQuestion++;
+  if (/absolutely right/i.test(text) || PT_RIGHT.test(text)) A.absolutelyRight++;
+  if (/great question/i.test(text) || PT_GREATQ.test(text)) A.greatQuestion++;
 }

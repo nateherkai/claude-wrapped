@@ -19,7 +19,7 @@ Up to 23 full-screen slides you tap through like a story, with a soundtrack that
 
 Along the way it also covers your top projects, Claude's toolbox, your genres, languages, your Claude clock, your biggest day, what your year would have cost at API prices, and roughly where you rank.
 
-At the end you get a 1080x1920 share card in four colors. It leaves out your prompts and project names, so it's safe to post.
+At the end you get a 1080x1920 share card in four colors. It leaves out your prompts and project names, so it's safe to post. The download button at the top of each slide saves that slide as a 1080x1920 PNG too, like a screenshot: a share sheet on phones, a download on computers.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
@@ -65,9 +65,11 @@ You can also run it without Claude:
 node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 ```
 
-Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--out <folder>`, `--no-open`.
+Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--out <folder>`, `--no-open`, `--lang pt-BR`, `--gender f|m`.
 
 The page is saved to `~/claude-wrapped/claude-wrapped-<year>.html`. It's one file, so you can open it again any time.
+
+`--lang pt-BR` builds the page in Brazilian Portuguese, and `--gender f|m` picks the feminine or masculine forms (masculine by default).
 
 ## Use the Claude app too?
 
