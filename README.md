@@ -65,7 +65,13 @@ You can also run it without Claude:
 node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 ```
 
-Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--out <folder>`, `--no-open`.
+Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--lang es`, `--gender f`, `--out <folder>`, `--no-open`.
+
+### En español
+
+`--lang es` builds the whole story in Spanish: every slide, the 12 personalities, the four-letter code, dates (`22 de noviembre`), numbers (`3.126`, `688 mil`) and the share card. Spanish is gendered, so `--gender f` picks the feminine forms ("La Arquitecta" instead of "El Arquitecto"). If you ask Claude in Spanish ("hazme mi Claude Wrapped"), it passes `--lang es` for you.
+
+Prompts written in Spanish also count toward your genres and receipts ("por favor", "gracias", "no funciona"...), whatever language you build the page in.
 
 The page is saved to `~/claude-wrapped/claude-wrapped-<year>.html`. It's one file, so you can open it again any time.
 
@@ -76,6 +82,8 @@ Your Claude Code history is on your computer, but your Claude app chats live on 
 1. On claude.ai or Claude Desktop, go to Settings > Privacy and click "Export data". It can't be done from the phone apps.
 2. Anthropic emails you a download link. Download the zip right away, because the link expires after 24 hours.
 3. Run `/claude-wrapped` and tell Claude where the zip is, for example "use my export at ~/Downloads/data-2026-12-01.zip".
+
+Newer exports come as a `manifest-….json` with a separate download link for each part. Download `conversations-000.zip` (and `projects-000.zip` if you want your projects counted) into the same folder as the manifest, then pass either the manifest or `conversations-000.zip` with `--chat`.
 
 You don't need to unzip it. On Team and Enterprise plans an owner may need to allow exports first. If you only use the Claude app, you still run this from Claude Code.
 

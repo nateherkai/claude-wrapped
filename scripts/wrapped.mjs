@@ -2,7 +2,7 @@
 // Claude Wrapped: reads your local Claude Code history and builds a
 // Wrapped-style story page. Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder>] [--out <dir>] [--no-open]
+//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder>] [--lang en|es] [--gender m|f] [--out <dir>] [--no-open]
 //
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,6 +11,7 @@ import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawn } from 'node:child_process';
 import { scanChatExport } from './chat-export.mjs';
+import { LANGS, localize } from './i18n.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -23,6 +24,9 @@ const OPEN = !argv.includes('--no-open');
 const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const LANG = (v => (LANGS.includes(v) ? v : 'en'))(String(arg('lang', 'en')).toLowerCase().slice(0, 2));
+const GENDER = arg('gender', 'm') === 'f' ? 'f' : 'm';
+const ES = LANG === 'es';
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 
 // ---------- find transcripts ----------
@@ -225,7 +229,7 @@ const medianSession = sortedLens.length ? sortedLens[Math.floor(sortedLens.lengt
 // ---------- projects, use cases, tools ----------
 const projMap = {};
 for (const s of sessionsMain) {
-  const name = s.project || 'unknown';
+  const name = s.project || (ES ? 'sin nombre' : 'unknown');
   const p = (projMap[name] ||= { name, minutes: 0, sessions: 0, prompts: 0 });
   p.minutes += s.activeMin; p.sessions++; p.prompts += s.prompts;
 }
@@ -233,7 +237,7 @@ const projects = Object.values(projMap).sort((a, b) => b.minutes - a.minutes || 
 const caseMap = {};
 for (const s of sessionsMain) { const c = (caseMap[s.cat] ||= { name: s.cat, sessions: 0, prompts: 0 }); c.sessions++; c.prompts += s.prompts; }
 const caseTotal = sessionsMain.reduce((a, s) => a + s.prompts, 0) || 1;
-const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts).map(c => ({ ...c, share: c.prompts / caseTotal }));
+const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts).map(c => ({ ...c, key: c.name, share: c.prompts / caseTotal }));
 const top = (o, n = 10) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
 const toolTotal = Object.values(A.tools || {}).reduce((a, b) => a + b, 0);
 const langTotal = Object.values(A.langs || {}).reduce((a, b) => a + b, 0) || 1;
@@ -333,7 +337,7 @@ const codeFirstDay = codeDayKeys[0] || null;
 const coverageGap = codeFirstDay ? Math.round((new Date(codeFirstDay) - new Date(yearStart)) / 864e5) : 0;
 
 const data = {
-  version: 1, year: YEAR, name, generatedAt: new Date().toISOString(),
+  version: 1, year: YEAR, name, lang: LANG, gender: GENDER, generatedAt: new Date().toISOString(),
   coverage: { firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
   totals: {
     sessions: sessionsMain.length + (A.extraSessions || 0), prompts: A.prompts || 0, replies: A.assistantTurns || 0,
@@ -363,13 +367,14 @@ const data = {
   },
   firstPrompt: A.firstPrompt ? { date: dayKey(new Date(A.firstPrompt.ts)), text: A.firstPrompt.text, project: A.firstPrompt.project } : null,
   entrypoints: A.entrypoints || {},
-  personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name,
+  personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name, runnerUpKey: runnerUp.key,
     code, legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),
     traits: [
       { label: 'Builder', value: traits.build }, { label: 'Night owl', value: traits.night },
       { label: 'Delegator', value: traits.delegate }, { label: 'Marathoner', value: traits.marathon },
     ] },
 };
+localize(data, LANG, GENDER);
 
 // ---------- render ----------
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -386,9 +391,15 @@ fs.writeFileSync(htmlPath, html);
 
 const t = data.totals;
 log('');
-log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${models[0]?.name || 'n/a'}, personality ${persona.name}.`);
-if (chat) log(`Claude app: ${chat.conversations.toLocaleString()} chats, ${chat.messages.toLocaleString()} messages, ${chat.artifacts} artifacts.`);
-if (data.coverage.partial) log(`Note: your Claude Code history starts ${codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
+if (ES) {
+  log(`Listo. ${t.prompts.toLocaleString('es-ES')} prompts, ${t.activeHours.toLocaleString('es-ES')} horas, ${t.activeDays} días activos, modelo favorito ${models[0]?.name || 'n/d'}, personalidad ${data.personality.name}.`);
+  if (chat) log(`App de Claude: ${chat.conversations.toLocaleString('es-ES')} chats, ${chat.messages.toLocaleString('es-ES')} mensajes, ${chat.artifacts} artefactos.`);
+  if (data.coverage.partial) log(`Nota: tu historial de Claude Code empieza el ${codeFirstDay}. Claude Code borra las sesiones a los 30 días salvo que subas cleanupPeriodDays.`);
+} else {
+  log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${models[0]?.name || 'n/a'}, personality ${persona.name}.`);
+  if (chat) log(`Claude app: ${chat.conversations.toLocaleString()} chats, ${chat.messages.toLocaleString()} messages, ${chat.artifacts} artifacts.`);
+  if (data.coverage.partial) log(`Note: your Claude Code history starts ${codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
+}
 console.log(htmlPath);
 
 if (OPEN) {

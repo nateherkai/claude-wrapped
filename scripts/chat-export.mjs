@@ -1,5 +1,6 @@
 // Claude Wrapped: reads a claude.ai data export (Settings > Privacy > Export data).
-// Accepts the downloaded .zip, the unzipped folder, or conversations.json itself.
+// Accepts the downloaded .zip, the unzipped folder, conversations.json itself, or the manifest-*.json
+// newer exports send (with conversations-000.zip, projects-000.zip, ... downloaded next to it).
 // Read-only, and nothing leaves the computer.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,7 +56,29 @@ function findFile(dir, base, depth = 3) {
   return null;
 }
 
-// Returns { conversations: [...], projects: [...] | null } from a zip, folder, or json path.
+// Newer exports arrive as a manifest-*.json whose data_files each have their own download link.
+// Reads the conversations and projects zips that were downloaded into the manifest's folder.
+function loadManifest(p, m, parse) {
+  const dir = path.dirname(p);
+  const files = (m.data_files || []).filter(f => f && (f.category === 'conversations' || f.category === 'projects') && f.filename)
+    .map(f => ({ ...f, file: path.join(dir, path.basename(String(f.filename))) }));
+  const conv = files.filter(f => f.category === 'conversations');
+  if (!conv.some(f => fs.existsSync(f.file))) {
+    throw new Error(`this is the export's manifest, not the chats. Open its links and download ${conv.map(f => path.basename(f.file)).join(', ') || 'conversations-000.zip'} into ${dir}, then run again (or pass that zip with --chat)`);
+  }
+  const out = { conversations: [], projects: null };
+  for (const f of files) {
+    if (!fs.existsSync(f.file)) continue;
+    const z = readZip(f.file);
+    for (const n of z.names) {
+      if (/(^|\/)conversations\.json$/.test(n)) out.conversations.push(...parse(z.read(n), n));
+      else if (/(^|\/)projects\.json$/.test(n)) (out.projects ||= []).push(...parse(z.read(n), n));
+    }
+  }
+  return out;
+}
+
+// Returns { conversations: [...], projects: [...] | null } from a zip, folder, json path, or export manifest.
 export function loadChatExport(input) {
   const p = path.resolve(input);
   if (!fs.existsSync(p)) throw new Error(`can't find ${p}`);
@@ -75,8 +98,10 @@ export function loadChatExport(input) {
     const pn = z.names.find(n => /(^|\/)projects\.json$/.test(n));
     return { conversations: parse(z.read(cn), 'conversations.json'), projects: pn ? parse(z.read(pn), 'projects.json') : null };
   }
+  const j = parse(fs.readFileSync(p), path.basename(p));
+  if (j && !Array.isArray(j) && Array.isArray(j.data_files)) return loadManifest(p, j, parse);
   const pj = path.join(path.dirname(p), 'projects.json');
-  return { conversations: parse(fs.readFileSync(p), path.basename(p)), projects: fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null };
+  return { conversations: j, projects: fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null };
 }
 
 // The export's message text has appeared both as a top-level "text" field and as content[] blocks.

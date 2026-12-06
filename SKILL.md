@@ -1,7 +1,7 @@
 ---
 name: claude-wrapped
 description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by AIS. Nothing is uploaded.
-argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex]
+argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex] [--lang es] [--gender f]
 ---
 
 # Claude Wrapped
@@ -24,11 +24,12 @@ It reads two sources:
    If it's missing, tell them to install Node LTS from nodejs.org and stop.
 
 2. Work out whether there's a chat export to include:
-   - If they gave a path to a claude.ai export (a `.zip`, the unzipped folder, or `conversations.json`), pass it with `--chat`.
-   - If they say they downloaded their export but didn't give a path, look for the newest `data-*.zip` in their Downloads folder, tell them which file you found, and confirm before using it. It holds their private chats.
+   - If they gave a path to a claude.ai export (a `.zip`, the unzipped folder, `conversations.json`, or the `manifest-*.json` newer exports send), pass it with `--chat`.
+   - If they say they downloaded their export but didn't give a path, look for the newest `data-*.zip`, `conversations-000.zip` or `manifest-*.json` in their Downloads folder, tell them which file you found, and confirm before using it. It holds their private chats.
+   - A manifest on its own has no chats: each part has its own download link. Ask them to download `conversations-000.zip` (and `projects-000.zip`) next to it.
    - Otherwise run without `--chat`. Don't ask about an export unless step 3 finds no Claude Code history.
 
-3. Build the Wrapped. Pass any other arguments they gave (`--year`, `--name`). The script prints progress to stderr and the finished page path to stdout, then opens the page in their browser.
+3. Build the Wrapped. Pass any other arguments they gave (`--year`, `--name`). If they're writing to you in Spanish, add `--lang es` and talk to them in Spanish. In Spanish the personality names are gendered: use `--gender f` when they ask for the feminine form or make clear it fits them; the default is masculine. The script prints progress to stderr and the finished page path to stdout, then opens the page in their browser.
 
    ```bash
    node "<this skill folder>/scripts/wrapped.mjs" [--chat "<export path>"]
@@ -37,6 +38,7 @@ It reads two sources:
    - Big histories take a minute or two (about 2 minutes for 30 GB). Run it in the background if your harness allows, and tell them it's scanning.
    - `--no-open` skips opening the browser. `--out <dir>` changes where files go (default `~/claude-wrapped/`).
    - `--year 2025` builds an earlier year if their history reaches back that far.
+   - `--lang es` builds the page in Spanish; `--gender f` picks feminine forms in Spanish.
    - If it exits saying there's no history, they've barely used Claude Code on this computer. If they mostly use the Claude app, walk them through the export: on claude.ai or Claude Desktop, Settings > Privacy > Export data. Anthropic emails a download link that expires after 24 hours and isn't available from the phone apps. On Team and Enterprise plans an owner may have to allow it. Then run again with `--chat`.
    - If it says it couldn't read the export, it still builds from the Claude Code logs when there are any. Tell them what failed.
 
@@ -63,7 +65,8 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/wrapped.mjs`: walks the history, runs the scan on worker threads, merges the chat export, computes the stats, writes the JSON and the page.
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads the claude.ai export (zip, folder, or `conversations.json`) into the same shape.
-- `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
+- `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts), with English and Spanish keywords.
+- `scripts/i18n.mjs`: translations of the strings the script writes into the page data (personalities, code legend, clock labels, genres). The page's own strings sit next to the English ones in `template.html` as `L({ en, es })`.
 - `assets/template.html`: the story player, music engine, and share card. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.
 - `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
 
