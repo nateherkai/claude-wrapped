@@ -1,5 +1,5 @@
 // Claude Wrapped: reads a claude.ai data export (Settings > Privacy > Export data).
-// Accepts the downloaded .zip, the unzipped folder, or conversations.json itself.
+// Accepts the export manifest, the downloaded zips, the folder they're in, the unzipped folder, or conversations.json itself.
 // Read-only, and nothing leaves the computer.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,28 +55,105 @@ function findFile(dir, base, depth = 3) {
   return null;
 }
 
-// Returns { conversations: [...], projects: [...] | null } from a zip, folder, or json path.
+// ---------- export layouts ----------
+// claude.ai has shipped two export layouts:
+//   old: one data-*.zip holding conversations.json and projects.json
+//   new: a manifest-*.json listing per-category zips (conversations-000.zip, projects-000.zip, ...),
+//        each downloaded from its own link; projects come as projects/<uuid>.json, one per project.
+// Any of these can be passed: the manifest, any of the zips, the folder they were saved to, or an unzipped folder.
+const asList = v => (Array.isArray(v) ? v : Array.isArray(v?.conversations) ? v.conversations : v && typeof v === 'object' ? [v] : []);
+const isManifest = v => v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.data_files);
+const parse = (b, what) => { try { return JSON.parse(b.toString('utf8')); } catch (e) { throw new Error(`${what} isn't valid JSON (${e.message})`); } };
+const isZip = p => { try { const h = Buffer.alloc(2), fd = fs.openSync(p, 'r'); fs.readSync(fd, h, 0, 2, 0); fs.closeSync(fd); return h.toString('latin1') === 'PK'; } catch { return false; } };
+
+function addFromZip(file, out) {
+  const z = readZip(file);
+  for (const n of z.names) {
+    if (/(^|\/)conversations\.json$/.test(n)) { out.conversations.push(...asList(parse(z.read(n), n))); out.found = true; }
+    else if (/(^|\/)projects\.json$/.test(n)) out.projects.push(...asList(parse(z.read(n), n)));
+    else if (/(^|\/)projects\/[^/]+\.json$/.test(n)) out.projects.push(...asList(parse(z.read(n), n)));
+  }
+}
+function addFromFolder(dir, out) {
+  const c = findFile(dir, 'conversations.json');
+  if (c) {
+    out.conversations.push(...asList(parse(fs.readFileSync(c), 'conversations.json'))); out.found = true;
+    addProjectsNextTo(path.dirname(c), out);
+    return;
+  }
+  // Zips saved straight from the export: the new per-category zips, else the newest old-style data-*.zip.
+  let names = []; try { names = fs.readdirSync(dir); } catch {}
+  const parts = names.filter(n => /^(conversations|projects)-\d+\.zip$/i.test(n)).sort();
+  const pick = parts.some(n => /^conversations-/i.test(n)) ? parts
+    : names.filter(n => /^data-.*\.zip$/i.test(n)).map(n => ({ n, t: fs.statSync(path.join(dir, n)).mtimeMs })).sort((a, b) => b.t - a.t).slice(0, 1).map(x => x.n);
+  for (const n of pick) addFromZip(path.join(dir, n), out);
+}
+function addProjectsNextTo(dir, out) {
+  if (out.projects.length) return;
+  const pj = path.join(dir, 'projects.json');
+  if (fs.existsSync(pj)) { out.projects.push(...asList(parse(fs.readFileSync(pj), 'projects.json'))); return; }
+  const pd = path.join(dir, 'projects');
+  let names = []; try { names = fs.readdirSync(pd).filter(n => n.endsWith('.json')); } catch {}
+  for (const n of names) out.projects.push(...asList(parse(fs.readFileSync(path.join(pd, n)), `projects/${n}`)));
+}
+function addFromManifest(file, m, out) {
+  const dir = path.dirname(file);
+  const want = m.data_files.filter(f => /^(conversations|projects)$/.test(f.category) && f.filename);
+  const missing = [];
+  for (const f of want) {
+    const p = path.join(dir, path.basename(f.filename));
+    if (fs.existsSync(p)) addFromZip(p, out); else if (f.category === 'conversations') missing.push(f.filename);
+  }
+  if (missing.length) {
+    const e = new Error(`the export manifest lists ${missing.join(', ')}, but ${missing.length > 1 ? "they aren't" : "it isn't"} in ${dir}. Open the export_url for ${missing.length > 1 ? 'each' : 'it'} in the manifest in a browser signed in to claude.ai, save it next to the manifest, and run again. The links expire 24 hours after the export was made.`);
+    e.missing = missing; throw e;
+  }
+}
+
+// Returns { conversations: [...], projects: [...] | null } from any export layout (see above).
 export function loadChatExport(input) {
   const p = path.resolve(input);
   if (!fs.existsSync(p)) throw new Error(`can't find ${p}`);
-  const parse = (b, what) => { try { return JSON.parse(b.toString('utf8')); } catch (e) { throw new Error(`${what} isn't valid JSON (${e.message})`); } };
-  const st = fs.statSync(p);
-  if (st.isDirectory()) {
-    const c = findFile(p, 'conversations.json');
-    if (!c) throw new Error(`no conversations.json inside ${p}`);
-    const pj = findFile(path.dirname(c), 'projects.json', 0);
-    return { conversations: parse(fs.readFileSync(c), 'conversations.json'), projects: pj ? parse(fs.readFileSync(pj), 'projects.json') : null };
+  const out = { conversations: [], projects: [], found: false };
+  if (fs.statSync(p).isDirectory()) {
+    addFromFolder(p, out);
+    if (!out.found) {
+      const m = (fs.readdirSync(p).filter(n => /^manifest-.*\.json$/i.test(n)).sort().at(-1));
+      if (m) addFromManifest(path.join(p, m), parse(fs.readFileSync(path.join(p, m)), m), out);
+    }
+    if (!out.found) throw new Error(`no conversations.json or conversations-*.zip inside ${p}`);
+  } else if (/\.zip$/i.test(p) || isZip(p)) {
+    addFromZip(p, out);
+    // conversations-000.zip from the new layout: pick up its sibling parts and projects zip too.
+    const m = path.basename(p).match(/^(conversations|projects)-\d+/i);
+    if (m) for (const n of fs.readdirSync(path.dirname(p)).filter(n => n !== path.basename(p) && /^(conversations|projects)-\d+\.zip$/i.test(n)).sort()) {
+      if (/^projects-/i.test(n) && /^projects-/i.test(path.basename(p))) continue;
+      addFromZip(path.join(path.dirname(p), n), out);
+    }
+    if (!out.found) throw new Error('this zip has no conversations.json. Is it the claude.ai data export?');
+  } else {
+    const v = parse(fs.readFileSync(p), path.basename(p));
+    if (isManifest(v)) addFromManifest(p, v, out);
+    else { out.conversations.push(...asList(v)); out.found = true; addProjectsNextTo(path.dirname(p), out); }
   }
-  const head = Buffer.alloc(2); { const fd = fs.openSync(p, 'r'); fs.readSync(fd, head, 0, 2, 0); fs.closeSync(fd); }
-  if (/\.zip$/i.test(p) || head.toString('latin1') === 'PK') {
-    const z = readZip(p);
-    const cn = z.names.find(n => /(^|\/)conversations\.json$/.test(n));
-    if (!cn) throw new Error('this zip has no conversations.json. Is it the claude.ai data export?');
-    const pn = z.names.find(n => /(^|\/)projects\.json$/.test(n));
-    return { conversations: parse(z.read(cn), 'conversations.json'), projects: pn ? parse(z.read(pn), 'projects.json') : null };
+  return { conversations: out.conversations, projects: out.projects.length ? out.projects : null };
+}
+
+// Newest claude.ai export in a folder (manifest, data-*.zip, or conversations-*.zip), or null. Used by --find-export.
+export function findExport(dirs, maxAgeDays = 60) {
+  let best = null;
+  for (const dir of dirs) {
+    let names = []; try { names = fs.readdirSync(dir); } catch { continue; }
+    for (const n of names) {
+      if (!/^manifest-.*\.json$/i.test(n) && !/^data-.*\.zip$/i.test(n) && !/^conversations-\d+\.zip$/i.test(n)) continue;
+      const p = path.join(dir, n);
+      let st; try { st = fs.statSync(p); } catch { continue; }
+      if (Date.now() - st.mtimeMs > maxAgeDays * 864e5) continue;
+      if (/\.json$/i.test(n)) { try { if (st.size > 1e6 || !isManifest(JSON.parse(fs.readFileSync(p, 'utf8')))) continue; } catch { continue; } }
+      if (!best || st.mtimeMs > best.mtime) best = { path: p, mtime: st.mtimeMs };
+    }
   }
-  const pj = path.join(path.dirname(p), 'projects.json');
-  return { conversations: parse(fs.readFileSync(p), path.basename(p)), projects: fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null };
+  return best && best.path;
 }
 
 // The export's message text has appeared both as a top-level "text" field and as content[] blocks.

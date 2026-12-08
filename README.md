@@ -1,6 +1,6 @@
 # Claude Wrapped
 
-Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code, and it turns the history already on your computer into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music and a share card at the end.
+Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code, and it turns your claude.ai data export and the Claude Code history on your computer into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music and a share card at the end.
 
 Presented by AIS. An unofficial fan project, not affiliated with Anthropic or Spotify.
 
@@ -51,33 +51,37 @@ git clone https://github.com/nateherkai/claude-wrapped "$env:USERPROFILE\.claude
 
 ## Run
 
+### 1. Export your year from claude.ai
+
+claude.ai keeps your chat history, so the export covers the whole year and every computer you used, including old work machines.
+
+1. Open [claude.ai > Settings > Privacy > Export data](https://claude.ai/new#settings/data-privacy-controls/export-data). It can't be done from the phone apps. On Team and Enterprise plans an owner may need to allow exports first.
+2. Under "Conversations from", choose **Custom**, from **January 1** to **today**, and click **Export**.
+3. Anthropic emails you a download link. It expires after 24 hours, so download right away. Newer exports come as a `manifest-*.json` that lists several zips, each with its own link: you only need `conversations-000.zip` (and `projects-000.zip` for your Projects count). Save them in the same folder as the manifest. You don't need to unzip anything.
+
+### 2. Build your Wrapped
+
 Start a new Claude Code chat and type:
 
 ```
 /claude-wrapped
 ```
 
-Claude scans your history, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your card.
+Claude finds the export in your Downloads folder, checks it with you, adds the Claude Code history on this computer, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your card.
 
 You can also run it without Claude:
 
 ```bash
-node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
+node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs --chat ~/Downloads/manifest-....json
 ```
 
-Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--out <folder>`, `--no-open`.
+`--chat` takes the manifest, any of the export zips, the folder they're in, or the older single `data-*.zip`. Other options: `--year 2025`, `--name Alex`, `--no-code` (leave out Claude Code on this computer), `--find-export` (print the newest export in Downloads), `--out <folder>`, `--no-open`.
+
+No export? It still runs from your Claude Code history alone, but that only covers this computer and, by default, the last 30 days.
 
 The page is saved to `~/claude-wrapped/claude-wrapped-<year>.html`. It's one file, so you can open it again any time.
 
-## Use the Claude app too?
-
-Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. To add them:
-
-1. On claude.ai or Claude Desktop, go to Settings > Privacy and click "Export data". It can't be done from the phone apps.
-2. Anthropic emails you a download link. Download the zip right away, because the link expires after 24 hours.
-3. Run `/claude-wrapped` and tell Claude where the zip is, for example "use my export at ~/Downloads/data-2026-12-01.zip".
-
-You don't need to unzip it. On Team and Enterprise plans an owner may need to allow exports first. If you only use the Claude app, you still run this from Claude Code.
+The export doesn't include models, tools, or token counts, so the model, skills, tools, languages, value, and top-percent slides come from Claude Code on this computer. Claude Code used on other computers isn't in the export.
 
 The export format isn't published, so if your export reads as zero chats, the script prints what it found. Please open an issue with that output (not your chats).
 
@@ -87,7 +91,7 @@ Everything runs on your computer and nothing is uploaded. The page shows your fi
 
 ## Want a full year next time?
 
-Claude Code deletes sessions older than 30 days by default. To keep a whole year, add this to `~/.claude/settings.json`:
+Your chats are covered by the export, but Claude Code deletes sessions older than 30 days by default. To keep a whole year of Claude Code, add this to `~/.claude/settings.json`:
 
 ```json
 { "cleanupPeriodDays": 400 }
