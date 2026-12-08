@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// Claude Wrapped: reads your local Claude Code history and builds a
-// Wrapped-style story page. Everything stays on this computer.
+// Claude Wrapped: reads your claude.ai data export (every chat, from every device) plus the
+// Claude Code history on this computer, and builds a Wrapped-style story page.
+// Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder>] [--out <dir>] [--no-open]
+//   node wrapped.mjs --chat <export manifest, zip, or folder> [--year 2026] [--name Alex] [--out <dir>] [--no-open]
+//   node wrapped.mjs --find-export      prints the newest claude.ai export in the Downloads folder, then exits
+//   node wrapped.mjs --no-code ...      leaves out the Claude Code history on this computer
 //
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,7 +13,7 @@ import path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawn } from 'node:child_process';
-import { scanChatExport } from './chat-export.mjs';
+import { findExport, scanChatExport } from './chat-export.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -21,14 +24,30 @@ const arg = (name, def) => { const i = argv.indexOf('--' + name); return i === -
 const YEAR = Number(arg('year', new Date().getFullYear()));
 const OPEN = !argv.includes('--no-open');
 const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
+const NO_CODE = argv.includes('--no-code');
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
+const EXPORT_URL = 'https://claude.ai/new#settings/data-privacy-controls/export-data';
+const EXPORT_HOWTO = `Export your chats from claude.ai: ${EXPORT_URL} (Settings > Privacy > Export data), choose Custom, from January 1 to today, then download the files from the email (the links expire after 24 hours) and pass them with --chat.`;
+
+// ---------- --find-export: where did the browser save the export? ----------
+if (argv.includes('--find-export')) {
+  const dirs = [path.join(os.homedir(), 'Downloads')];
+  try { const x = execSync('xdg-user-dir DOWNLOAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); if (x) dirs.unshift(x); } catch {}
+  const v = arg('find-export', null);
+  if (v && v !== true) dirs.unshift(path.resolve(String(v)));
+  const found = findExport([...new Set(dirs)]);
+  if (found) { process.stdout.write(found + '\n'); process.exit(0); }
+  log(`No claude.ai export found in ${[...new Set(dirs)].join(', ')}. ${EXPORT_HOWTO}`);
+  process.exit(3);
+}
 
 // ---------- find transcripts ----------
 const projectsDir = path.join(CLAUDE_DIR, 'projects');
+if (NO_CODE && !CHAT) { log(`--no-code needs --chat. ${EXPORT_HOWTO}`); process.exit(2); }
 if (!fs.existsSync(projectsDir) && !CHAT) {
-  log(`No Claude Code history found at ${projectsDir}. Run some Claude Code sessions first, or pass --chat <your claude.ai export zip>.`);
+  log(`No Claude Code history found at ${projectsDir}, and no claude.ai export was given. ${EXPORT_HOWTO}`);
   process.exit(2);
 }
 function walk(dir, out) {
@@ -43,7 +62,7 @@ function walk(dir, out) {
   return out;
 }
 const groups = [];
-for (const d of (fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir, { withFileTypes: true }) : [])) {
+for (const d of (!NO_CODE && fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir, { withFileTypes: true }) : [])) {
   if (!d.isDirectory()) continue;
   const files = walk(path.join(projectsDir, d.name), []);
   if (files.length) groups.push({ files, size: files.reduce((a, f) => a + f.size, 0) });
@@ -52,8 +71,8 @@ const totalFiles = groups.reduce((a, g) => a + g.files.length, 0);
 const totalBytes = groups.reduce((a, g) => a + g.size, 0);
 if (totalFiles) log(`Claude Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
 const noHistory = () => {
-  log(`\nNo Claude Code sessions from ${YEAR} were found on this computer, so there's nothing to wrap yet.`);
-  log(`Use Claude Code for a few days and run this again. Older years: add --year ${YEAR - 1}. Claude app user? Export your data from claude.ai (Settings > Privacy > Export data) and add --chat <the zip>.`);
+  log(`\nNothing from ${YEAR} was found${CHAT ? ' in the export' : ''}${NO_CODE ? '' : `${CHAT ? ' or' : ''} in the Claude Code history on this computer`}, so there's nothing to wrap yet.`);
+  log(`Older years: add --year ${YEAR - 1}. ${EXPORT_HOWTO}`);
   process.exit(2);
 };
 if (!totalFiles && !CHAT) noHistory();
@@ -108,7 +127,7 @@ const pad = n => (n < 10 ? '0' + n : '' + n);
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const transcriptDays = new Set(Object.keys(A.days).filter(k => A.days[k].prompts || A.days[k].msgs));
 let extraDays = 0, extraPrompts = 0;
-try {
+if (!NO_CODE) try {
   const lines = fs.readFileSync(path.join(CLAUDE_DIR, 'history.jsonl'), 'utf8').split('\n');
   for (const l of lines) {
     if (!l) continue;
@@ -125,7 +144,7 @@ try {
     if (!A.firstPrompt || d.getTime() < A.firstPrompt.ts) A.firstPrompt = { ts: d.getTime(), text: t.replace(/\s+/g, ' ').slice(0, 160), project: o.project ? path.basename(o.project) : null };
   }
 } catch {}
-try {
+if (!NO_CODE) try {
   const sc = JSON.parse(fs.readFileSync(path.join(CLAUDE_DIR, 'stats-cache.json'), 'utf8'));
   for (const a of sc.dailyActivity || []) {
     if (!a.date?.startsWith(String(YEAR)) || transcriptDays.has(a.date)) continue;
@@ -388,6 +407,7 @@ const t = data.totals;
 log('');
 log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${models[0]?.name || 'n/a'}, personality ${persona.name}.`);
 if (chat) log(`Claude app: ${chat.conversations.toLocaleString()} chats, ${chat.messages.toLocaleString()} messages, ${chat.artifacts} artifacts.`);
+if (!chat) log(`Note: this Wrapped has no claude.ai chats. ${EXPORT_HOWTO}`);
 if (data.coverage.partial) log(`Note: your Claude Code history starts ${codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
 console.log(htmlPath);
 
